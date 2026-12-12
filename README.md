@@ -1,0 +1,223 @@
+# PDTT Kasus 7 — Ringkasan & Analisis Topik Rekaman Rapat (Audio → Teks)
+
+Tugas Proyek M2, mata kuliah Pengolahan Data Tak Terstruktur, ITB STIKOM Bali.
+Notebook utama: `notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb`.
+
+## Prasyarat
+
+- Python 3.13 (diuji di 3.13.14 Windows 11, CPU-only). Colab (Python 3.12) juga didukung.
+- **ffmpeg** di PATH. Windows: `winget install --id Gyan.FFmpeg -e`, lalu buka ulang terminal / VS Code.
+- Untuk mengunduh dari YouTube, yt-dlp butuh runtime JavaScript: **Deno** atau **Node.js** (salah satu cukup).
+
+## Setup (Windows, PowerShell)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m ipykernel install --user --name pdtt-kasus7 --display-name "PDTT Kasus7 (.venv)"
+python -m nbstripout --install
+```
+
+macOS/Linux: aktifkan dengan `source .venv/bin/activate`. `requirements-lock.txt` berisi versi semua paket
+(termasuk dependensi turunan) untuk Windows/Python 3.13. Jangan dipakai di Colab.
+
+## Alur kerja
+
+1. Isi `data/raw/sources.csv` (lihat petunjuk di bawah).
+2. Unduh audio: `python src/download_audio.py` (dari root proyek, venv aktif).
+3. Isi kolom `sumber_rekaman` di `data/raw/metadata.csv` (`feed_langsung` / `zoom` / `mic_kamera`, hasil dengar).
+4. Buka notebook di VS Code, pilih kernel **PDTT Kasus7 (.venv)**, lalu *Run All*. Bagian C membuat varian audio
+   a/b/c (+ d untuk `mic_kamera`); bagian D membuat template transkrip referensi. `SAMPLE_MODE = True` di sel
+   konfigurasi berarti hanya 2 rekaman yang diproses (uji cepat).
+5. **Perkiraan lama transkripsi:** selama `WHISPER_MODEL_FULL = None`, sel D.4a mentranskripsi satu klip uji
+   3 menit dengan `base` dan `small`, lalu mencetak perkiraan lama transkripsi penuh dan jam selesainya.
+6. Isi transkrip referensi (nomor 3 di bawah) lalu jalankan lagi sampai D.2: WER Whisper `base`/`small` × varian
+   audio, per sumber rekaman, beserta usulan kombinasi. Isi `WHISPER_MODEL_FULL` dan `WHISPER_VARIAN_FULL`
+   (CHECKPOINT 2), lalu *Run All*. Selama transkripsi, laptop harus tersambung charger dan mode sleep dimatikan.
+   Kalau terhenti, jalankan ulang: file yang selesai diambil dari cache.
+7. Isi data manual lainnya (bagian berikutnya), lalu *Run All* lagi. Langkah lambat di-cache, jadi tidak diulang.
+
+Setiap bagian notebook yang datanya belum ada akan **dilewati dengan pesan**, bukan error. Tabel
+"Status data manual" di awal dan akhir notebook menunjukkan apa yang masih kurang.
+
+Dari terminal: `jupyter nbconvert --to notebook --execute --inplace notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb`
+
+**Colab:** unggah seluruh folder proyek (tanpa `.venv`) ke Google Drive, sesuaikan `ROOT_COLAB` di sel kedua
+notebook, lalu *Run All*. Notebook hanya memasang paket yang belum ada di Colab, tanpa pin versi.
+
+## Data yang diisi manual
+
+Urutan pengisian disusun supaya kerjanya sedikit. Semua file bisa diedit di VS Code atau Excel.
+
+### 1. `data/raw/sources.csv` — daftar video (14 dipakai, ditambah R01 yang dikecualikan dan R18 cadangan)
+
+| kolom | isi | contoh |
+|---|---|---|
+| `id_rapat` | kode unik, huruf/angka/`_`/`-` saja | `R01`, `R02`, … |
+| `judul` | judul rapat (boleh disingkat) | `Rapat Kerja Komisi IV dengan Dinas Pendidikan` |
+| `channel` | nama kanal YouTube / lembaga | `DPRD Provinsi Bali` |
+| `url` | tautan video | `https://www.youtube.com/watch?v=...` |
+| `tanggal_rapat` | format `YYYY-MM-DD`; kosongkan bila tidak tahu (diisi tanggal unggah) | `2025-03-17` |
+| `mulai` | posisi awal potongan di video, `hh:mm:ss`; **kosongkan untuk pemilihan otomatis** | `00:12:30` |
+| `selesai` | posisi akhir potongan, `hh:mm:ss`; kosongkan untuk otomatis | `00:32:30` |
+| `catatan` | **kategori video** di bagian pertama, boleh diikuti info lain setelah `\|` | `lainnya \| Bali \| asal topik: sosial` |
+
+- Baris yang `id_rapat`-nya diawali `CONTOH` diabaikan. Boleh dihapus atau dibiarkan.
+- **Video cadangan:** awali `catatan` dengan `cadangan |` (mis. `cadangan | tata_ruang | Bali`). Barisnya tidak diunduh dan
+  tidak dipakai. Untuk memakainya, hapus kata `cadangan |`.
+- **Potongan:** kalau `mulai` dan `selesai` diisi, keduanya dipakai (`metode_potong = manual`; hanya `mulai` →
+  `selesai` = `mulai` + 20 menit). Kalau keduanya kosong, potongan dipilih otomatis (`metode_potong = otomatis`):
+  1. audio utuh diunduh (audio saja, bitrate rendah);
+  2. awal bicara berkelanjutan dideteksi dengan VAD Silero: detik pertama yang 60 detik berikutnya berisi ≥ 60%
+     ucapan, sehingga layar tunggu, musik, dan hening terlewati (dipindai sampai 90 menit pertama);
+  3. `mulai` = awal bicara + 10 menit (melewati doa/sambutan), `selesai` = `mulai` + 20 menit. Video yang terlalu
+     pendek digeser mundur supaya tetap 20 menit dan tidak melewati akhir video.
+- Hasilnya dicatat di `metadata.csv` (`mulai`, `selesai`, `metode_potong`, `awal_bicara`, `durasi_video`). Klip
+  pratinjau 15 detik dari awal tiap potongan ada di `data/interim/preview/<id_rapat>.wav` untuk dicek cepat.
+  Audio utuh dihapus setelah dipotong; yang disimpan hanya WAV 16 kHz mono potongannya.
+- Rencana: **14 video × 20 menit** (±4,7 jam). Dengan unit analisis ±30 detik, hasilnya ±430–460 sampel teks
+  (syarat ≥ 300).
+- **Header harus persis** `id_rapat,judul,channel,url,tanggal_rapat,mulai,selesai,catatan`. Kalau kolomnya
+  berbeda, notebook dan `download_audio.py` menolak file itu dan menyebutkan kolom yang tidak ada.
+- **Skema 6 kategori:** `tata_ruang`, `infrastruktur`, `pendidikan`, `kesehatan`, `anggaran` (masing-masing
+  2 rapat) dan `lainnya` (3 rapat: sosial, pariwisata, lingkungan).
+- **Kategori video = bagian pertama `catatan` sebelum `|`**, dinormalisasi: huruf kecil, bagian sebelum `/`,
+  spasi = `_` (`Infrastruktur/transportasi` → `infrastruktur`, `Tata ruang` → `tata_ruang`). Bagian sesudah `|`
+  (mis. `asal topik: sosial`) hanya informasi, **bukan label**. Kategori ini menjadi saran label default untuk
+  semua segmen video itu (lihat nomor 5). Tabel `B_topik_video` di notebook menunjukkan kategori yang terbaca dan
+  memberi peringatan bila bagian pertama tidak dikenali.
+- Kalau mengedit di Excel, simpan tetap sebagai **CSV**. Format jam yang diubah Excel (mis. `0:12:30`) tetap terbaca.
+
+Skrip melewati WAV yang sudah ada. Satu video gagal tidak menghentikan video lain, dan daftar video yang gagal
+dicetak di akhir. Opsi lain: `--only R03 R05` (ulang video tertentu), `--force` (proses ulang; mengunduh ulang
+karena audio utuh sudah dihapus), `--keep-download` (simpan audio utuh),
+`--cookies-from-browser chrome` (kalau YouTube meminta login).
+
+### 2. `data/reference/daftar_nama.txt` — nama untuk anonimisasi
+
+Satu nama per baris. Setelah transkripsi, notebook menyimpan calon nama yang ditemukan otomatis ke
+`data/interim/kandidat_nama.csv`. Salin yang memang nama orang (termasuk variasi panggilan, mis. `Sudarta`),
+lalu jalankan ulang. Jabatan ("Ketua", "Kadis") tidak perlu dimasukkan.
+
+### 3. `data/reference/transkrip_<id>.txt` — transkrip manual untuk WER (4 rekaman × ±90 detik)
+
+Template dibuat otomatis (Bagian D.1) untuk R05 & R17 (`mic_kamera`), R10 (`zoom`), dan R07 (`feed_langsung`)
+(R01 dikecualikan karena berupa paket berita, `transkrip_R01.txt` tidak perlu diisi),
+diatur lewat `REFERENSI_RAPAT` di sel konfigurasi. Rentangnya dipilih otomatis: bagian ±90 detik yang **paling padat
+ucapan** (VAD), dengan batas di jeda. Baris `# mulai:`/`# selesai:` = posisi di file `data/raw/audio/<id>.wav`
+(posisi di video YouTube juga dicantumkan). Klip dengar dengan rentang persis sudah disiapkan di
+`data/interim/referensi_dengar/transkrip_<id>.wav`. Ketik **semua** kata yang diucapkan di bawah baris `#`.
+Angka ditulis sebagai angka. Kalau rentang diubah, ubah juga baris `mulai`/`selesai`.
+
+### 4. `data/reference/ringkasan_<id>.txt` — ringkasan manual untuk ROUGE (3–5 rapat)
+
+Template dibuat otomatis untuk 5 rapat pertama. Tulis 5–10 poin pokok bahasan, keputusan, dan tindak lanjut
+(±100–200 kata), satu poin per baris, dengan kalimat sendiri. Jangan menyalin dari ringkasan otomatis.
+
+### 5. `data/labels/label_segmen.csv` — label kategori segmen (≥ 60, idealnya semua)
+
+Dibuat otomatis di Bagian I. Isi kolom **`label`** dengan membaca `teks`. `saran_label` hanya membantu:
+- default = kategori video dari `catatan` (`sumber_saran = topik_video`);
+- segmen yang topik LDA-nya jelas mengarah ke kategori lain sudah dikoreksi (`sumber_saran = koreksi_lda (...)`).
+  Syaratnya: bobot topik ≥ 0,5 (untuk video `lainnya` ≥ 0,8) dan topik itu khas kategori tujuan, bukan topik
+  yang dimiliki bersama kategori asal;
+- video tanpa topik di `catatan` memakai tebakan kata kunci (`sumber_saran = kata_kunci`).
+
+Kolom `perlu_cek` terisi untuk potongan R19 yang menyebut irigasi, jembatan, saluran, atau sungai (kata yang ditemukan
+ditulis di dalam kurung siku). Filter kolom ini di Excel, lalu putuskan `tata_ruang` atau `infrastruktur`.
+
+Kalau saran sudah benar, salin ke `label`; kalau salah, ketik kategori yang benar. Prioritaskan memeriksa
+baris `koreksi_lda`, baris yang `saran_kata_kunci`-nya berbeda dari `saran_label`, dan segmen pembuka/penutup
+rapat. Kategori: `tata_ruang`, `infrastruktur`, `pendidikan`, `kesehatan`, `anggaran`, `lainnya`. Kata kunci
+kelima kategori pertama ada di `KATEGORI_SEED` (`src/classify.py`). `lainnya` adalah kategori sisa tanpa kata
+kunci: untuk segmen yang tidak masuk kelima kategori (termasuk doa, sambutan, urusan teknis rapat). Saat training,
+kategori dengan kurang dari 5 segmen digabung ke `lainnya`. Hanya kolom `label` yang dipakai untuk training. Isian `label` tetap aman walau
+file dibuat ulang.
+
+**Evaluasi.** Bagian I menilai setiap model dengan dua cara, lalu menampilkannya berdampingan
+(`outputs/tables/I_split_acak_vs_lomo.csv`):
+- **split acak** 80:20 stratified: segmen dari rapat yang sama bisa ada di data latih dan uji, jadi hasilnya cenderung optimis;
+- **leave-one-meeting-out (LOMO)**: setiap rapat bergiliran disisihkan utuh, lalu model dilatih dari semua rapat
+  sisanya. Ini lebih dekat ke pemakaian nyata (rapat baru) dan cenderung pesimis, karena tiap kategori hanya
+  punya 2–3 rapat sehingga saat satu disisihkan model hanya belajar dari 1–2 rapat sejenis.
+
+Semua model memakai bobot kelas seimbang (`class_weight="balanced"` atau setara) karena jumlah rapat per kategori berbeda.
+
+Selisih keduanya dibahas di analisis kesalahan (I.6), bersama akurasi per rapat dan kata paling berpengaruh tiap kelas.
+
+### 6. `data/raw/metadata.csv` — periksa saja
+
+Diisi otomatis oleh `download_audio.py` (judul, tanggal, channel, potongan, durasi, lisensi). Periksa kolom
+`tanggal` dan `instansi_unit`, lalu isi **`sumber_rekaman`** dari hasil dengar:
+`feed_langsung` (siaran resmi/ulang feed), `zoom` (rekaman Zoom, terkompresi), atau `mic_kamera` (kamera di ruang
+rapat: gema, noise ruangan). Kolom ini menentukan varian audio d dan tabel WER per sumber. Editan manual di kolom
+deskriptif (termasuk `sumber_rekaman`) tidak akan ditimpa saat skrip dijalankan ulang.
+
+Untuk tidak memakai satu rapat, isi `dikecualikan` = `ya` dan tulis `alasan_dikecualikan`. Audio dan transkripnya tetap
+tersimpan, tetapi notebook melewatinya. Video pengganti sebaiknya memakai `id_rapat` **baru** (mis. `R17`), supaya
+metadata lama tidak tercampur.
+
+## Struktur folder
+
+| Folder | Isi | Di-commit? |
+|---|---|---|
+| `data/raw/` | `sources.csv`, `metadata.csv` | ya |
+| `data/raw/audio/` | WAV 16 kHz mono hasil unduhan | tidak (besar, hak cipta kanal) |
+| `data/interim/` | pratinjau 15 detik, varian audio (`audio_prep/<varian>/`), klip referensi & WER, calon nama | tidak |
+| `data/transcripts/` | hasil Whisper (.json per rekaman, segmen bertimestamp) | tidak (memuat nama asli) |
+| `data/reference/` | transkrip & ringkasan manual, daftar nama | tidak (memuat nama asli) |
+| `data/labels/` | label kategori segmen | tidak (dibagikan lewat folder data) |
+| `data/processed/` | dataset teks bersih + cache embedding | tidak |
+| `src/` | modul Python (dipakai ulang API di tahap M3) | ya |
+| `models/` | model & `pipeline_config.json` | tidak (besar) |
+| `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
+
+## Cara berkontribusi
+
+1. **Clone repo.**
+   ```powershell
+   git clone https://github.com/Enjifulpa/PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat.git
+   cd PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat
+   ```
+2. **Siapkan `.venv`** dengan perintah di bagian *Setup*. Baris terakhirnya, `python -m nbstripout --install`, **wajib
+   dijalankan sekali di setiap clone**. Tanpa itu output notebook bisa ikut ter-commit, padahal isinya bisa memuat nama asli.
+   Cek dengan `python -m nbstripout --status`.
+3. **Minta akses folder data** ke pemilik repo. Audio, transkrip, label, dan daftar nama tidak ada di GitHub. Salin isinya ke
+   `data/` dengan susunan seperti tabel *Struktur folder*. Jangan bagikan folder itu ke luar kelompok.
+4. **Buat branch per tugas** dari `main` terbaru, jangan commit langsung ke `main`.
+   ```powershell
+   git switch main
+   git pull
+   git switch -c label-segmen      # nama singkat sesuai tugas
+   ```
+5. **Commit atas nama sendiri.** Atur sekali per clone, dengan email yang terdaftar di akun GitHub masing-masing:
+   ```powershell
+   git config user.name "Nama Kamu"
+   git config user.email "email-akun-github-kamu"
+   ```
+   Kalau email tidak ingin terlihat publik, pakai alamat `...@users.noreply.github.com` dari *GitHub > Settings > Emails*.
+6. **Periksa sebelum commit** dengan `git status` dan `git diff --staged`: tidak boleh ada audio, transkrip, nama asli, atau
+   kata sandi. Tulis pesan commit singkat dalam bahasa Indonesia, misalnya `Perbaiki saringan kalimat ringkasan`.
+7. **Kirim branch dan buka pull request** ke `main`: `git push -u origin label-segmen`.
+
+## Modul `src/`
+
+| File | Isi |
+|---|---|
+| `download_audio.py` | unduh audio YouTube (yt-dlp) + potong (ffmpeg) + metadata |
+| `audio_prep.py` | inventaris, varian preprocessing a/b/c/d (EBU R128, filter, kompresor, noisereduce), cek clipping, rentang padat ucapan (Bagian B–D) |
+| `stt.py` | transkripsi faster-whisper + pengaman halusinasi, template referensi, WER/CER (Bagian D) |
+| `quality.py` | cek audio/teks berulang, loop halusinasi, narasi berita; pembersihan transkrip; potongan duplikat (Bagian D.5, F, I) |
+| `anonymize.py` | anonimisasi nama/NIK/no. HP/email (Bagian E) |
+| `preprocess.py` | preprocessing teks, kamus normalisasi & kata pengisi, segmentasi (Bagian F) |
+| `stopword_lisan.py` | daftar stopword lisan per kelompok, frasa sopan ("mohon izin"), porsi basa-basi (Bagian F–J) |
+| `features.py` | TF-IDF, sentence embedding, kata kunci TF-IDF/YAKE/KeyBERT (Bagian G) |
+| `topics.py` | LDA + coherence, NMF, BERTopic (Bagian H) |
+| `classify.py` | saran label, file label, model klasifikasi & metrik (Bagian I) |
+| `indobert.py` | fine-tuning IndoBERT opsional (Bagian I) |
+| `summarize.py` | lead-N, TextRank, ROUGE, format notulen (Bagian J) |
+| `export_mongo.py` | dokumen MongoDB `meetings` & `segments` (Bagian K) |
+| `inference.py` | `NotulenPipeline`: audio → notulen lengkap, untuk API tahap M3 |
+| `utils.py` | seed, timer, simpan grafik/tabel, baca CSV, format waktu |
