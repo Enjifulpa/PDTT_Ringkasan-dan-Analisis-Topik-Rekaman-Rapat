@@ -1,0 +1,5 @@
+# akhir baris seragam di Windows/macOS/Linux
+* text=auto
+
+# output sel notebook dibuang saat commit (bisa memuat nama asli); pasang dulu: lihat README "Cara berkontribusi"
+*.ipynb text eol=lf filter=nbstripout diff=ipynb

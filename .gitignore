@@ -1,0 +1,26 @@
+# environment & rahasia
+.venv/
+.env
+.env.*
+
+# seluruh data TIDAK di-commit (audio berhak cipta, transkrip mentah/manual & daftar_nama.txt memuat nama asli),
+# kecuali daftar sumber video dan metadata-nya
+data/*
+!data/raw/
+data/raw/*
+!data/raw/sources.csv
+!data/raw/metadata.csv
+
+# file audio, di folder mana pun
+*.wav
+*.mp3
+*.m4a
+
+# hasil yang bisa dibuat ulang dari notebook
+outputs/
+models/
+
+# cache python & jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
