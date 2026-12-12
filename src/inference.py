@@ -89,13 +89,14 @@ class NotulenPipeline:
         kata_kunci = features.keywords_yake(preprocess.clean_text(teks_baca, tanpa_stem), k=10)
         kalimat = preprocess.sentence_units(segs)
         n = self.cfg.get("summary_n", 8)
+        kandidat = summarize.saring_kandidat([k["text"] for k in kalimat])
         if self.cfg.get("summary_method") == "lead_n":
-            idx = summarize.lead_n(len(kalimat), n)
+            idx = summarize.lead_n(kandidat, n)
         elif self.cfg.get("summary_method") == "textrank_embedding":
             emb = features.embed_texts([preprocess.summary_text(k["text"]) for k in kalimat], work, self.cfg["embed_model"], prefix="sent")
-            idx = summarize.textrank_embedding(emb, n)
+            idx = summarize.textrank_embedding(emb, kandidat, n)
         else:
-            idx = summarize.textrank_tfidf([k["text"] for k in kalimat], n)
+            idx = summarize.textrank_tfidf([k["text"] for k in kalimat], kandidat, n)
         ringkasan = [kalimat[i] for i in idx]                                # kalimat asli (sudah dianonimkan)
 
         dist = {}

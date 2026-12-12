@@ -1,9 +1,11 @@
 """Bagian J: ringkasan ekstraktif (notulen) + evaluasi ROUGE.
 
+Kalimat pendek/basa-basi disaring lebih dulu dengan aturan yang sama untuk semua metode (saring_kandidat).
+
 Metode:
-  - lead-N            : N kalimat pertama (baseline paling sederhana)
+  - lead-N            : N kandidat pertama (baseline paling sederhana)
   - TextRank-TFIDF    : graf kalimat, bobot sisi = cosine similarity vektor TF-IDF dari teks yang sudah dibersihkan,
-                        peringkat dengan PageRank; kalimat pendek/basa-basi disaring lebih dulu
+                        peringkat dengan PageRank
   - TextRank-embedding: sama, tetapi vektor kalimat = sentence embedding (menangkap kemiripan makna)
 Kalimat terpilih selalu diurutkan kembali sesuai urutan asli supaya notulen runtut. Semua metode mengembalikan
 INDEKS kalimat, sehingga yang ditampilkan selalu kalimat asli.
@@ -23,48 +25,48 @@ MIN_KATA_KALIMAT = 8             # kalimat lebih pendek dari ini tidak menjadi k
 MAKS_PORSI_BASA_BASI = 0.5       # begitu juga kalimat yang > 50% isinya kata lisan/basa-basi
 
 
-def lead_n(n_kalimat: int, n: int) -> list[int]:
-    return list(range(min(n, n_kalimat)))
+def saring_kandidat(sentences: list[str], min_kata: int = MIN_KATA_KALIMAT,
+                    maks_basa_basi: float = MAKS_PORSI_BASA_BASI) -> list[int]:
+    """Indeks kalimat yang layak masuk ringkasan, dipakai SAMA oleh ketiga metode supaya perbandingannya adil.
+    Token anonim tidak dihitung sebagai kata. Kalau tidak ada yang lolos, semua kalimat menjadi kandidat."""
+    teks = [preprocess.summary_text(t) for t in sentences]
+    lolos = [i for i, t in enumerate(teks) if len(t.split()) >= min_kata and porsi_basa_basi(t) <= maks_basa_basi]
+    return lolos or list(range(len(sentences)))
+
+
+def lead_n(kandidat: list[int], n: int) -> list[int]:
+    """N kandidat pertama."""
+    return kandidat[:n]
 
 
 def textrank(vectors, n: int) -> list[int]:
-    """Indeks n kalimat terpenting (urutan asli). vectors: matriks kalimat x fitur (dense/sparse)."""
+    """Posisi n kalimat terpenting (urutan asli). vectors: matriks kalimat x fitur (dense/sparse)."""
     n_kal = vectors.shape[0]
     if n_kal <= n:
         return list(range(n_kal))
     sim = cosine_similarity(vectors)
     np.fill_diagonal(sim, 0)
     sim[sim < 0] = 0
-    if sim.sum() == 0:                      # tidak ada kemiripan sama sekali -> pakai lead-N
-        return lead_n(n_kal, n)
+    if sim.sum() == 0:                      # tidak ada kemiripan sama sekali -> N pertama
+        return list(range(n))
     skor = nx.pagerank(nx.from_numpy_array(sim), weight="weight")
     terpilih = sorted(skor, key=skor.get, reverse=True)[:n]
     return sorted(terpilih)
 
 
-def saring_kandidat(sentences: list[str], min_kata: int = MIN_KATA_KALIMAT,
-                    maks_basa_basi: float = MAKS_PORSI_BASA_BASI) -> list[int]:
-    """Indeks kalimat yang layak masuk ringkasan. Token anonim tidak dihitung sebagai kata."""
-    teks = [preprocess.summary_text(t) for t in sentences]
-    return [i for i, t in enumerate(teks) if len(t.split()) >= min_kata and porsi_basa_basi(t) <= maks_basa_basi]
-
-
-def textrank_tfidf(sentences: list[str], n: int) -> list[int]:
-    """sentences = kalimat ASLI. Kalimat disaring, lalu kemiripan dihitung dari teks yang sudah dibersihkan
-    (preprocess.similarity_text). Return indeks ke daftar kalimat asli."""
-    kandidat = saring_kandidat(sentences)
-    if not kandidat:                        # tidak ada yang lolos saringan -> pakai lead-N
-        return lead_n(len(sentences), n)
+def textrank_tfidf(sentences: list[str], kandidat: list[int], n: int) -> list[int]:
+    """sentences = kalimat ASLI; kemiripan dihitung dari teks yang sudah dibersihkan (preprocess.similarity_text)."""
     try:
         X = TfidfVectorizer(token_pattern=r"(?u)\b\w\w+\b", sublinear_tf=True).fit_transform(
             [preprocess.similarity_text(sentences[i]) for i in kandidat])
     except ValueError:                      # semua kandidat kosong setelah dibersihkan
-        return kandidat[:n]
+        return lead_n(kandidat, n)
     return [kandidat[j] for j in textrank(X, n)]
 
 
-def textrank_embedding(embeddings: np.ndarray, n: int) -> list[int]:
-    return textrank(embeddings, n)
+def textrank_embedding(embeddings: np.ndarray, kandidat: list[int], n: int) -> list[int]:
+    """embeddings = satu baris per kalimat asli (semua kalimat, bukan hanya kandidat)."""
+    return [kandidat[j] for j in textrank(np.asarray(embeddings)[kandidat], n)]
 
 
 # ---------------------------------------------------------------- evaluasi

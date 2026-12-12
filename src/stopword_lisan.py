@@ -82,6 +82,9 @@ _SEBELUM_BERMAKNA = {
     "mengeluarkan", "dikeluarkan", "terbit", "menerbitkan", "diterbitkan", "penerbitan", "pemegang", "dokumen", "status",
     "semua", "seluruh", "syarat", "pelanggaran", "melanggar",
 }
+# "Izin." sebagai satu kalimat utuh = sapaan sebelum bicara. Setelah tanda tanya dibiarkan, karena bisa berupa
+# jawaban ("Apa yang belum ada? Izin.").
+_IZIN_SENDIRI = re.compile(rf"(?:^|(?<=[.!]))\s*{_IZIN}(?:{_J}{_IZIN})*\s*(?:[.!]+|$)", flags=re.I)
 _FRASA_SOPAN = re.compile("|".join([
     rf"\bmohon(?:{_J}maaf)?{_J}{_IZIN}\b(?!{_J}{_OBJEK}\b)(?:{_TINDAKAN})?{_AKHIR}",     # mohon izin (menyampaikan) ...
     rf"\b{_IZIN}{_TINDAKAN}{_AKHIR}",                                                      # izin (saya) bertanya
@@ -93,13 +96,13 @@ _FRASA_SOPAN = re.compile("|".join([
 def hapus_frasa_sopan(text: str) -> str:
     """Buang frasa sopan ber-"izin", SEBELUM tokenisasi dan sebelum tanda baca dihapus (supaya "tanpa izin. Pak Ketua"
     tidak terbaca "izin pak"). Frasa dibiarkan kalau kata sebelumnya menunjukkan izin sebagai topik:
-    "dibangun tanpa izin, Pak" tetap utuh, sedangkan "Izin Pak, saya mau bertanya" dibuang."""
+    "dibangun tanpa izin, Pak" tetap utuh, sedangkan "Izin Pak, saya mau bertanya" dibuang. Kalimat yang isinya hanya "Izin."/"Ijin." juga dibuang."""
     def ganti(m: re.Match) -> str:
         sebelum = re.search(r"([A-Za-z]+)\s+$", text[:m.start()])
         if sebelum and sebelum.group(1).lower() in _SEBELUM_BERMAKNA:
             return m.group(0)
         return " "
-    return _FRASA_SOPAN.sub(ganti, text)
+    return _FRASA_SOPAN.sub(ganti, _IZIN_SENDIRI.sub(" ", text))
 
 
 def porsi_basa_basi(text: str) -> float:
