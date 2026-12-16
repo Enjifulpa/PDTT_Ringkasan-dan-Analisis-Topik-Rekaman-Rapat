@@ -37,6 +37,7 @@ OPSI = {"condition_on_previous_text": False}   # opsi lain memakai bawaan faster
 KEPALA = """# DRAF transkrip {id_rapat} (Whisper {model}), BELUM dikoreksi. Ini bukan file referensi.
 # Klip: data/interim/referensi_dengar/transkrip_{id_rapat}.wav  ([mm:ss] = posisi di klip ini)
 # Koreksi sambil mendengarkan: tulis SEMUA kata yang diucapkan apa adanya, termasuk "eh", pengulangan, dan nama orang.
+# Kata bahasa Bali ditulis sesuai yang terdengar. Yang benar-benar tidak bisa dipastikan: tulis [tidak jelas].
 # Cek juga ucapan yang TIDAK ada di draf: bagian yang dilewati model tidak akan terlihat di sini.
 # Kalau selesai, salin teksnya ke data/reference/transkrip_{id_rapat}.txt di bawah baris # (tanpa timestamp).
 """

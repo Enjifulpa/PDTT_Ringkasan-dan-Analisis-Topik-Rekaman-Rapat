@@ -114,7 +114,8 @@ Angka ditulis sebagai angka. Kalau rentang diubah, ubah juga baris `mulai`/`sele
 **Post-editing.** Supaya tidak mengetik dari nol, `python src/draf_referensi.py` membuat draf dengan model Whisper yang
 berbeda dari yang dievaluasi (bukan `base`/`small`):
 1. buka `data/reference/draf/draf_<id>.txt` (satu segmen per baris, diawali `[mm:ss]`) dan dengarkan klipnya;
-2. koreksi semua kesalahan, termasuk ucapan yang **tidak ada** di draf;
+2. koreksi semua kesalahan, termasuk ucapan yang **tidak ada** di draf. Kata bahasa Bali (mis. *napi* = apa) ditulis sesuai
+   yang terdengar. Ucapan yang benar-benar tidak bisa dipastikan ditulis `[tidak jelas]`, dan bagian itu tidak dihitung di WER;
 3. salin hasilnya ke `transkrip_<id>.txt` di bawah baris `#`, tanpa timestamp;
 4. setelah **semua** klip selesai, ubah `REFERENSI_DIKONFIRMASI = True` di sel konfigurasi supaya D.2 berjalan.
 

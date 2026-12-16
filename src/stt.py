@@ -123,6 +123,7 @@ TEMPLATE_REFERENSI = """# Transkrip manual untuk evaluasi WER — rekaman {id_ra
 {info}# mulai: {mulai}
 # selesai: {selesai}
 # Petunjuk: tulis SEMUA kata yang diucapkan apa adanya, termasuk "eh", pengulangan, dan nama orang.
+# Kata bahasa Bali ditulis sesuai yang terdengar. Yang benar-benar tidak bisa dipastikan: tulis [tidak jelas].
 # Angka tulis sebagai angka (2025, 15 miliar). Tanda baca dan huruf besar tidak berpengaruh.
 # Kalau rentangnya diubah, ubah juga baris mulai/selesai di atas. Baris yang diawali # diabaikan.
 # Tulis transkrip di bawah baris ini.
@@ -173,11 +174,61 @@ def normalize_for_wer(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+# penanda ucapan yang tidak bisa dipastikan penyunting: [tidak jelas], (tidak jelas), [tdk jelas], [tidak jelas 00:12]
+_TIDAK_JELAS = re.compile(r"[\[(]\s*(?:tidak|tdk|tak|kurang|ga?k)\s*(?:ter)?(?:jelas|dengar)[^\])]*[\])]", flags=re.I)
+_TANDA = "\x00"
+
+
+def buang_tidak_jelas(reference: str, hypothesis: str) -> tuple[str, str, int]:
+    """Keluarkan bagian [tidak jelas] dari perhitungan WER, di KEDUA sisi.
+
+    Kalau tandanya hanya dihapus dari referensi, kata yang ditulis Whisper untuk bagian itu terhitung sebagai sisipan
+    yang salah, padahal tidak ada yang tahu ucapan sebenarnya. Di sini referensi dan hipotesis disejajarkan dengan jarak
+    edit minimum, dan tanda itu boleh menyerap berapa pun kata hipotesis tanpa biaya. Kata yang terserap ikut dibuang.
+    Return: (referensi ternormalisasi, hipotesis ternormalisasi, jumlah tanda)."""
+    potong = _TIDAK_JELAS.split(reference)
+    ref: list[str] = []
+    for n, bagian in enumerate(potong):
+        ref += ([_TANDA] if n else []) + normalize_for_wer(bagian).split()
+    hyp = normalize_for_wer(hypothesis).split()
+    n_tanda = len(potong) - 1
+    if n_tanda:
+        R, H = len(ref), len(hyp)
+        d = [[0] * (H + 1) for _ in range(R + 1)]
+        for j in range(1, H + 1):
+            d[0][j] = j
+        for i in range(1, R + 1):
+            tanda = ref[i - 1] == _TANDA
+            d[i][0] = d[i - 1][0] + (not tanda)
+            for j in range(1, H + 1):
+                d[i][j] = (min(d[i - 1][j], d[i][j - 1]) if tanda else
+                           min(d[i - 1][j - 1] + (ref[i - 1] != hyp[j - 1]), d[i - 1][j] + 1, d[i][j - 1] + 1))
+        i, j, buang = R, H, set()
+        while i > 0:                                        # telusuri balik, catat kata yang terserap tanda
+            if ref[i - 1] == _TANDA:
+                if d[i][j] == d[i - 1][j]:
+                    i -= 1
+                else:
+                    j -= 1
+                    buang.add(j)
+            elif j > 0 and d[i][j] == d[i - 1][j - 1] + (ref[i - 1] != hyp[j - 1]):
+                i, j = i - 1, j - 1
+            elif d[i][j] == d[i - 1][j] + 1:
+                i -= 1
+            else:
+                j -= 1
+        ref = [w for w in ref if w != _TANDA]
+        hyp = [w for k, w in enumerate(hyp) if k not in buang]
+    return " ".join(ref), " ".join(hyp), n_tanda
+
+
 def wer_cer(reference: str, hypothesis: str) -> dict:
-    ref, hyp = normalize_for_wer(reference), normalize_for_wer(hypothesis)
+    """WER/CER setelah normalisasi. Bagian bertanda [tidak jelas] tidak dihitung (lihat buang_tidak_jelas)."""
+    ref, hyp, n_tanda = buang_tidak_jelas(reference, hypothesis)
     out = jiwer.process_words(ref, hyp)
     return {"wer": out.wer, "cer": jiwer.cer(ref, hyp), "substitusi": out.substitutions,
-            "penghapusan": out.deletions, "penyisipan": out.insertions, "jumlah_kata_ref": len(ref.split())}
+            "penghapusan": out.deletions, "penyisipan": out.insertions, "jumlah_kata_ref": len(ref.split()),
+            "bagian_tidak_jelas": n_tanda}
 
 
 def koreksi_draf(refs: list[dict], folder_draf: Path) -> list[dict]:
@@ -199,6 +250,7 @@ def koreksi_draf(refs: list[dict], folder_draf: Path) -> list[dict]:
 
 def error_examples(reference: str, hypothesis: str) -> dict[str, Counter]:
     """Pasangan kata yang salah (substitusi), kata yang hilang, dan kata sisipan."""
-    out = jiwer.process_words(normalize_for_wer(reference), normalize_for_wer(hypothesis))
+    ref, hyp, _ = buang_tidak_jelas(reference, hypothesis)
+    out = jiwer.process_words(ref, hyp)
     sub, ins, dele = jiwer.collect_error_counts(out)
     return {"substitusi": Counter(sub), "penyisipan": Counter(ins), "penghapusan": Counter(dele)}
