@@ -156,7 +156,7 @@ def read_reference(path: Path) -> dict | None:
             else:
                 selesai = nilai
         elif s and not s.startswith("#"):
-            baris_teks.append(s)
+            baris_teks.append(re.sub(r"^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*", "", s))   # sisa timestamp draf, kalau ada
     teks = " ".join(baris_teks).strip()
     if not teks or mulai is None or selesai is None:
         return None
@@ -178,6 +178,23 @@ def wer_cer(reference: str, hypothesis: str) -> dict:
     out = jiwer.process_words(ref, hyp)
     return {"wer": out.wer, "cer": jiwer.cer(ref, hyp), "substitusi": out.substitutions,
             "penghapusan": out.deletions, "penyisipan": out.insertions, "jumlah_kata_ref": len(ref.split())}
+
+
+def koreksi_draf(refs: list[dict], folder_draf: Path) -> list[dict]:
+    """WER/CER draf mentah terhadap referensi hasil edit = seberapa banyak koreksi manualnya.
+
+    BUKAN ukuran mutu model yang setara dengan base/small: referensinya berasal dari draf ini sendiri, sehingga
+    angkanya cenderung terlalu rendah. refs = keluaran read_reference; klip tanpa draf dilewati."""
+    baris = []
+    for r in refs:
+        f = folder_draf / f"{r['id_rapat']}.json"
+        if not f.exists():
+            continue
+        tr = json.loads(f.read_text(encoding="utf-8"))
+        h = wer_cer(r["text"], tr["text"])
+        baris.append({"id_rapat": r["id_rapat"], "model_draf": tr["model"], "kata_draf": len(normalize_for_wer(tr["text"]).split()),
+                      **h, "rentang_sama": abs(tr["durasi_audio_detik"] - (r["selesai"] - r["mulai"])) <= 2})
+    return baris
 
 
 def error_examples(reference: str, hypothesis: str) -> dict[str, Counter]:

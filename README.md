@@ -111,6 +111,16 @@ ucapan** (VAD), dengan batas di jeda. Baris `# mulai:`/`# selesai:` = posisi di 
 `data/interim/referensi_dengar/transkrip_<id>.wav`. Ketik **semua** kata yang diucapkan di bawah baris `#`.
 Angka ditulis sebagai angka. Kalau rentang diubah, ubah juga baris `mulai`/`selesai`.
 
+**Post-editing.** Supaya tidak mengetik dari nol, `python src/draf_referensi.py` membuat draf dengan model Whisper yang
+berbeda dari yang dievaluasi (bukan `base`/`small`):
+1. buka `data/reference/draf/draf_<id>.txt` (satu segmen per baris, diawali `[mm:ss]`) dan dengarkan klipnya;
+2. koreksi semua kesalahan, termasuk ucapan yang **tidak ada** di draf;
+3. salin hasilnya ke `transkrip_<id>.txt` di bawah baris `#`, tanpa timestamp;
+4. setelah **semua** klip selesai, ubah `REFERENSI_DIKONFIRMASI = True` di sel konfigurasi supaya D.2 berjalan.
+
+Draf yang sudah ada tidak ditimpa skrip. Draf mentah di `data/transcripts/draf_referensi/` jangan diedit, karena dipakai D.2
+untuk menghitung banyaknya koreksi.
+
 ### 4. `data/reference/ringkasan_<id>.txt` — ringkasan manual untuk ROUGE (3–5 rapat)
 
 Template dibuat otomatis untuk 5 rapat pertama. Tulis 5–10 poin pokok bahasan, keputusan, dan tindak lanjut
@@ -209,6 +219,7 @@ metadata lama tidak tercampur.
 | `download_audio.py` | unduh audio YouTube (yt-dlp) + potong (ffmpeg) + metadata |
 | `audio_prep.py` | inventaris, varian preprocessing a/b/c/d (EBU R128, filter, kompresor, noisereduce), cek clipping, rentang padat ucapan (Bagian B–D) |
 | `stt.py` | transkripsi faster-whisper + pengaman halusinasi, template referensi, WER/CER (Bagian D) |
+| `draf_referensi.py` | draf transkrip referensi untuk post-editing manual (Bagian D) |
 | `quality.py` | cek audio/teks berulang, loop halusinasi, narasi berita; pembersihan transkrip; potongan duplikat (Bagian D.5, F, I) |
 | `anonymize.py` | anonimisasi nama/NIK/no. HP/email (Bagian E) |
 | `preprocess.py` | preprocessing teks, kamus normalisasi & kata pengisi, segmentasi (Bagian F) |
