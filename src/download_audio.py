@@ -60,12 +60,13 @@ KOLOM_SOURCES = ["id_rapat", "judul", "channel", "url", "tanggal_rapat", "mulai"
 KOLOM_METADATA = ["id_rapat", "judul", "tanggal", "instansi_unit", "channel", "sumber_url",
                   "mulai", "selesai", "metode_potong", "awal_bicara", "durasi_video", "durasi_detik",
                   "file_audio", "file_pratinjau", "sumber_rekaman", "dikecualikan", "alasan_dikecualikan",
-                  "lisensi", "catatan", "diproses_pada"]
+                  "lisensi", "catatan", "diproses_pada", "perbaikan_transkrip"]
 # kolom deskriptif: hanya diisi kalau masih kosong, supaya editan manual di metadata.csv tidak tertimpa
 # sumber_rekaman diisi manual (hasil dengar): feed_langsung / zoom / mic_kamera
+# perbaikan_transkrip diisi src/tambal_transkrip.py
 # dikecualikan = "ya" -> rapat tidak dipakai di notebook (file audio dan transkripnya tetap disimpan)
 KOLOM_DESKRIPTIF = ["judul", "tanggal", "instansi_unit", "channel", "catatan", "sumber_rekaman",
-                    "dikecualikan", "alasan_dikecualikan"]
+                    "dikecualikan", "alasan_dikecualikan", "perbaikan_transkrip"]
 
 
 def cek_ffmpeg() -> str:

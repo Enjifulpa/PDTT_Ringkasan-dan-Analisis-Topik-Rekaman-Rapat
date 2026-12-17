@@ -39,6 +39,7 @@ macOS/Linux: aktifkan dengan `source .venv/bin/activate`. `requirements-lock.txt
    `IZINKAN_TRANSKRIPSI_BARU = True`, lalu *Run All*. `large-v3` di CPU butuh beberapa jam. Selama transkripsi,
    laptop harus tersambung charger dan mode sleep dimatikan.
    Kalau terhenti, jalankan ulang: file yang selesai diambil dari cache.
+   Bagian yang gagal ditranskripsi diperbaiki dengan `python src/tambal_transkrip.py` (daftarnya ada di skrip itu).
 7. Isi data manual lainnya (bagian berikutnya), lalu *Run All* lagi. Langkah lambat di-cache, jadi tidak diulang.
 
 Setiap bagian notebook yang datanya belum ada akan **dilewati dengan pesan**, bukan error. Tabel
