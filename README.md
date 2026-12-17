@@ -31,11 +31,13 @@ macOS/Linux: aktifkan dengan `source .venv/bin/activate`. `requirements-lock.txt
 4. Buka notebook di VS Code, pilih kernel **PDTT Kasus7 (.venv)**, lalu *Run All*. Bagian C membuat varian audio
    a/b/c (+ d untuk `mic_kamera`); bagian D membuat template transkrip referensi. `SAMPLE_MODE = True` di sel
    konfigurasi berarti hanya 2 rekaman yang diproses (uji cepat).
-5. **Perkiraan lama transkripsi:** selama `WHISPER_MODEL_FULL = None`, sel D.4a mentranskripsi satu klip uji
+5. **Perkiraan lama transkripsi:** selama `WHISPER_MODEL_DATASET = None`, sel D.4a mentranskripsi satu klip uji
    3 menit dengan `base` dan `small`, lalu mencetak perkiraan lama transkripsi penuh dan jam selesainya.
 6. Isi transkrip referensi (nomor 3 di bawah) lalu jalankan lagi sampai D.2: WER Whisper `base`/`small` × varian
-   audio, per sumber rekaman, beserta usulan kombinasi. Isi `WHISPER_MODEL_FULL` dan `WHISPER_VARIAN_FULL`
-   (CHECKPOINT 2), lalu *Run All*. Selama transkripsi, laptop harus tersambung charger dan mode sleep dimatikan.
+   audio, per sumber rekaman, beserta usulan varian. Isi `WHISPER_VARIAN_FULL`, `WHISPER_MODEL_DATASET` (transkripsi semua rapat,
+   bawaan `large-v3`), dan `WHISPER_MODEL_INFERENSI` (aplikasi, bawaan `small`) (CHECKPOINT 2), ubah
+   `IZINKAN_TRANSKRIPSI_BARU = True`, lalu *Run All*. `large-v3` di CPU butuh beberapa jam. Selama transkripsi,
+   laptop harus tersambung charger dan mode sleep dimatikan.
    Kalau terhenti, jalankan ulang: file yang selesai diambil dari cache.
 7. Isi data manual lainnya (bagian berikutnya), lalu *Run All* lagi. Langkah lambat di-cache, jadi tidak diulang.
 

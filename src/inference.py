@@ -23,9 +23,16 @@ from src.export_mongo import meeting_doc, segment_doc
 
 
 class NotulenPipeline:
-    def __init__(self, models_dir: str | Path = "models", root: str | Path | None = None):
+    def __init__(self, models_dir: str | Path = "models", root: str | Path | None = None,
+                 whisper_model: str | None = None):
+        """whisper_model: ganti model Whisper untuk pemakaian ini saja; None = whisper_model di pipeline_config.json.
+
+        Bawaannya small: lebih cepat di CPU dan WER-nya sudah diuji (Bagian D.2). Model yang mentranskripsi data latih
+        (whisper_model_dataset, large-v3) hanya dicatat di konfigurasi dan tidak dipakai di sini."""
         self.models_dir = Path(models_dir)
         self.cfg = json.loads((self.models_dir / "pipeline_config.json").read_text(encoding="utf-8"))
+        if whisper_model:
+            self.cfg["whisper_model"] = whisper_model
         self.root = Path(root) if root else self.models_dir.parent
         clf_path = self.models_dir / self.cfg.get("classifier_file", "classifier.joblib")
         self.clf = joblib.load(clf_path) if clf_path.exists() else None
