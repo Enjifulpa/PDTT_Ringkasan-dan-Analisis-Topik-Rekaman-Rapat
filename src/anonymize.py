@@ -54,8 +54,10 @@ def _ganti_sapaan(match: re.Match) -> str:
     return f"{sapaan} [NAMA]"
 
 
+_SAPAAN1 = r"(?:" + "|".join(SAPAAN) + r")\b\.?"
+# sapaan boleh berurutan: "Bapak Haji Contoh", "Bapak Dr. Contoh"
 _POLA_SAPAAN = re.compile(
-    r"\b(" + "|".join(SAPAAN) + r")\.?\s+(" + _KATA_KAPITAL + r"(?:\s+" + _KATA_KAPITAL + r"){0,3})")
+    r"\b(" + _SAPAAN1 + r"(?:\s+" + _SAPAAN1 + r")*)\s+(" + _KATA_KAPITAL + r"(?:\s+" + _KATA_KAPITAL + r"){0,3})")
 # Nama urutan kelahiran Bali tanpa "I"/"Ni" ("Made Contoh") dan ejaan Whisper yang menempel/meleset
 # ("Iwayen Contoh", "Inyoman Contoh", "I Ketutro Contoh"). Tanpa awalan, nama depan harus berhuruf kapital.
 _INTI_BALI = r"(?:Made|Way[ae]n|Nyoman|Ketut|Putu|Kadek|Komang|Gede|Gusti|Dewa)"
