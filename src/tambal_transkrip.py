@@ -25,18 +25,19 @@ LOGPROB_MIN = -0.7      # segmen tambalan di bawah ini dibuang (mis. "Terima kas
 
 # (mulai, selesai) = bagian transkrip yang diganti, detik dalam rekaman; jendela = audio yang ditranskripsi ulang
 # (satu atau beberapa potong; hasil Whisper di bagian ini sangat peka terhadap batas jendela).
-# aksi "sisip": teks lama diganti teks baru. aksi "buang": teks lama dihapus; teks baru disimpan tetapi tidak dipakai.
+# aksi "sisip"/"dipulihkan": teks lama diganti teks baru (dipulihkan = semula dibuang karena dikira noise).
+# aksi "buang": teks lama dihapus; teks baru disimpan tetapi tidak dipakai. aksi dan catatan bisa diubah tanpa transkripsi ulang.
 # Tiap bagian sudah dibandingkan dengan hasil dari audio mentah; hanya teks yang cocok di keduanya yang disisipkan.
 DAFTAR = {
     "R05": [dict(mulai=a, selesai=b, aksi="sisip") for a, b in
             [(171.06, 212.76), (445.6, 482.16), (593.61, 603.72), (919.23, 932.77), (937.19, 946.8),
              (1097.69, 1107.6), (1112.08, 1120.14), (1169.15, 1187.05)]]
            + [dict(mulai=528.63, selesai=557.53, jendela=(528.63, 561.17), aksi="sisip")],
-    "R11": [dict(mulai=918.19, selesai=950.02, aksi="buang",
-                 catatan="ditandai noise; pemeriksaan ulang: ucapan yang gagal ditranskripsi")],
+    "R11": [dict(mulai=918.19, selesai=950.02, aksi="dipulihkan",
+                 catatan="semula dikira noise; ternyata ucapan yang gagal ditranskripsi")],
     "R16": [dict(mulai=1147.79, selesai=1179.56, jendela=[(1147.79, 1158.38), (1158.38, 1168.97), (1168.97, 1179.56)],
-                 aksi="buang",
-                 catatan="ditandai noise; pemeriksaan ulang: ucapan yang gagal ditranskripsi")],
+                 aksi="dipulihkan",
+                 catatan="semula dikira noise; ternyata ucapan yang gagal ditranskripsi")],
     "R17": [dict(mulai=705.75, selesai=730.91, jendela=(722.52, 730.91), aksi="sisip",
                  catatan="hanya 8 detik terakhir yang pulih; sisanya tidak pasti, dibiarkan kosong")],
     "R19": [dict(mulai=1095.35, selesai=1120.25, jendela=(1111.95, 1120.25), aksi="sisip",
@@ -60,7 +61,9 @@ def terapkan(tr: dict, id_rapat: str, root: Path = ROOT) -> tuple[dict, list[dic
     if not f.exists():
         return tr, []
     segs, ringkas = list(tr["segments"]), []
+    atur = {d["mulai"]: d for d in DAFTAR.get(id_rapat, [])}          # aksi & catatan selalu dari DAFTAR, bukan dari cache
     for t in json.loads(f.read_text(encoding="utf-8")):
+        t = {**t, "aksi": atur[t["mulai"]]["aksi"], "catatan": atur[t["mulai"]].get("catatan", "")}
         a, b = t["mulai"], t["selesai"]
         sisa, lama = [], []
         for s in segs:
@@ -70,7 +73,7 @@ def terapkan(tr: dict, id_rapat: str, root: Path = ROOT) -> tuple[dict, list[dic
                 sisa.append({**s, "start": b})
             else:
                 sisa.append(s)
-        baru = t["segments"] if t["aksi"] == "sisip" else []
+        baru = t["segments"] if t["aksi"] != "buang" else []
         segs = sorted(sisa + baru, key=lambda s: s["start"])
         ringkas.append({"id_rapat": id_rapat, "mulai": format_waktu(a), "selesai": format_waktu(b), "aksi": t["aksi"],
                         "kata_lama": n_kata(lama), "kata_baru": n_kata(baru), "kata_tersimpan": n_kata(t["segments"]),
