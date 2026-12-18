@@ -145,17 +145,32 @@ def suggest_labels(texts: list[str], topik_video: list[str | None], doc_topic: n
 
 
 def write_label_file(seg: pd.DataFrame, path: Path) -> tuple[pd.DataFrame, int]:
-    """Tulis data/labels/label_segmen.csv. Isian kolom `label` yang SUDAH ada dipertahankan
-    (dicocokkan lewat id_segmen), jadi file aman dibuat ulang. Return (df, jumlah label terisi)."""
+    """Tulis data/labels/label_segmen.csv. Isian kolom pelabelan yang SUDAH ada di file (label, perlu_cek
+    ya/tidak, alasan_cek, sumber_label) dan urutan barisnya dipertahankan (dicocokkan lewat id_segmen), jadi
+    file aman dibuat ulang. Segmen baru (tidak ada di file lama) ditaruh paling atas.
+    Kolom `perlu_cek` di `seg` berisi catatan dari tandai_perlu_cek -> masuk ke alasan_cek, perlu_cek = "ya".
+    sumber_label "otomatis" = label diisi otomatis dari kategori rapat, kosong = diisi manusia.
+    Return (df, jumlah label terisi)."""
     kolom = ["id_segmen", "id_rapat", "start", "end", "teks", "saran_label", "sumber_saran", "topik_video",
-             "saran_kata_kunci", "topik_lda", "perlu_cek", "label"]
+             "saran_kata_kunci", "topik_lda", "perlu_cek", "alasan_cek", "sumber_label", "label"]
     df = seg.copy()
+    catatan = df["perlu_cek"].fillna("").astype(str) if "perlu_cek" in df.columns else pd.Series("", index=df.index)
+    df["alasan_cek"] = catatan.to_numpy()
+    df["perlu_cek"] = np.where(catatan != "", "ya", "")
+    df["sumber_label"] = ""
     df["label"] = ""
     if path.exists():
-        lama = read_csv_flexible(path)
-        if "label" in lama.columns:
-            isi = dict(zip(lama["id_segmen"], lama["label"]))
-            df["label"] = df["id_segmen"].map(isi).fillna("")
+        lama = read_csv_flexible(path).drop_duplicates("id_segmen").set_index("id_segmen")
+        ada = df["id_segmen"].isin(lama.index).to_numpy()
+        for k in ["alasan_cek", "sumber_label", "label", "perlu_cek"]:
+            if k not in lama.columns:
+                continue
+            nilai = df.loc[ada, "id_segmen"].map(lama[k]).fillna("")
+            if k == "perlu_cek":        # file lama versi sebelum triase berisi catatan, bukan ya/tidak
+                nilai = nilai.where(nilai.isin(["ya", "tidak"]), df.loc[ada, "perlu_cek"])
+            df.loc[ada, k] = nilai.to_numpy()
+        urutan = {i: n for n, i in enumerate(lama.index)}
+        df = df.assign(_u=df["id_segmen"].map(urutan).fillna(-1)).sort_values("_u", kind="stable")
     for k in kolom:
         if k not in df.columns:
             df[k] = ""
