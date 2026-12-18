@@ -75,9 +75,43 @@ def fit_nmf(docs: list[str], k: int, seed: int = 42, topn: int = 10, min_df: int
 
 
 # ---------------------------------------------------------------- BERTopic
-def fit_bertopic(docs: list[str], embeddings: np.ndarray, seed: int = 42, min_topic_size: int = 8, topn: int = 10):
+def nmf_search(docs: list[str], token_lists, dictionary, k_values, seed: int = 42, topn: int = 10,
+               min_df: int = 3, max_df: float = 0.5):
+    """Latih NMF untuk tiap k, hitung coherence c_v dengan korpus & kamus yang sama dengan LDA.
+    Return (tabel, {k: (vectorizer, model, W, kata per topik)})."""
+    import time
+    baris, hasil = [], {}
+    for k in k_values:
+        t0 = time.perf_counter()
+        r = fit_nmf(docs, k, seed, topn, min_df, max_df)
+        cv = coherence_cv(r[3], token_lists, dictionary)
+        baris.append({"k": k, "coherence_cv": round(cv, 4), "waktu_detik": round(time.perf_counter() - t0, 2)})
+        hasil[k] = r
+    return pd.DataFrame(baris), hasil
+
+
+def doc_topic_nmf(W: np.ndarray) -> np.ndarray:
+    """Bobot NMF per dokumen dinormalisasi menjadi proporsi (baris berjumlah 1; dokumen tanpa bobot = 0)."""
+    s = W.sum(axis=1, keepdims=True)
+    return np.divide(W, s, out=np.zeros_like(W, dtype=float), where=s > 0)
+
+
+def doc_topic_onehot(labels: np.ndarray, topic_ids: list[int]) -> np.ndarray:
+    """BERTopic memberi satu topik per dokumen: matriks one-hot (outlier -1 = baris nol)."""
+    idx = {t: j for j, t in enumerate(topic_ids)}
+    M = np.zeros((len(labels), len(topic_ids)))
+    for i, t in enumerate(labels):
+        if t in idx:
+            M[i, idx[t]] = 1.0
+    return M
+
+
+def fit_bertopic(docs: list[str], embeddings: np.ndarray, seed: int = 42, min_topic_size: int = 8, topn: int = 10,
+                 nr_topics: int | None = None):
     """BERTopic dengan embedding yang sudah dihitung (Bagian G): UMAP -> HDBSCAN -> c-TF-IDF.
-    Topik -1 = outlier (dokumen yang tidak masuk klaster mana pun)."""
+    Topik -1 = outlier (dokumen yang tidak masuk klaster mana pun).
+    nr_topics: kalau HDBSCAN menemukan lebih banyak klaster, topik digabung (reduce_topics) sampai tersisa
+    nr_topics topik di luar outlier. Kalau klasternya lebih sedikit, jumlahnya tidak bisa dinaikkan."""
     from bertopic import BERTopic
     from hdbscan import HDBSCAN
     from sklearn.feature_extraction.text import CountVectorizer
@@ -89,7 +123,11 @@ def fit_bertopic(docs: list[str], embeddings: np.ndarray, seed: int = 42, min_to
     model = BERTopic(umap_model=umap_model, hdbscan_model=hdb, vectorizer_model=vec, top_n_words=topn,
                      calculate_probabilities=False, verbose=False)
     topics, _ = model.fit_transform(docs, embeddings)
-    words = {t: [w for w, _ in model.get_topic(t)][:topn] for t in sorted(set(topics)) if t != -1}
+    n_asli = len(set(topics) - {-1})
+    if nr_topics and n_asli > nr_topics:
+        model.reduce_topics(docs, nr_topics=nr_topics + (1 if -1 in set(topics) else 0))
+        topics = model.topics_
+    words ={t: [w for w, _ in model.get_topic(t)][:topn] for t in sorted(set(topics)) if t != -1}
     return model, np.asarray(topics), words
 
 

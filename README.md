@@ -234,7 +234,8 @@ metadata lama tidak tercampur.
 | `preprocess.py` | preprocessing teks, kamus normalisasi & kata pengisi, segmentasi (Bagian F) |
 | `stopword_lisan.py` | daftar stopword lisan per kelompok, frasa sopan ("mohon izin"), porsi basa-basi (Bagian F–J) |
 | `features.py` | TF-IDF, sentence embedding, kata kunci TF-IDF/YAKE/KeyBERT (Bagian G) |
-| `topics.py` | LDA + coherence, NMF, BERTopic (Bagian H) |
+| `stopword_topik.py` | stopword domain rapat dan pengecualian stemming, khusus topic modeling (Bagian H) |
+| `topics.py` | LDA + NMF (coherence c_v, k = 3–20), BERTopic dengan `nr_topics`; model topik aplikasi = c_v tertinggi (Bagian H) |
 | `classify.py` | saran label, file label, model klasifikasi & metrik (Bagian I) |
 | `indobert.py` | fine-tuning IndoBERT opsional (Bagian I) |
 | `summarize.py` | lead-N, TextRank, ROUGE, format notulen (Bagian J) |

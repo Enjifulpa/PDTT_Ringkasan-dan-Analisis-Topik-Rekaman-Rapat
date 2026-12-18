@@ -129,8 +129,12 @@ def remove_stopwords(tokens: list[str]) -> list[str]:
     return [t for t in tokens if t not in sw]
 
 
-def clean_tokens(text: str, cfg: TextConfig = TextConfig()) -> list[str]:
-    """Pipeline lengkap -> daftar token bersih."""
+def clean_tokens(text: str, cfg: TextConfig = TextConfig(), stopword_tambahan: frozenset = frozenset(),
+                 kecuali_stem: frozenset = frozenset()) -> list[str]:
+    """Pipeline lengkap -> daftar token bersih.
+
+    stopword_tambahan: dibuang sebelum DAN sesudah stemming (dipakai topic modeling, src/stopword_topik.py).
+    kecuali_stem: kata yang tidak di-stem. Keduanya kosong secara bawaan, jadi varian F.3 tidak berubah."""
     t = case_fold(text)
     if cfg.stopword_lisan:
         t = hapus_frasa_sopan(t)      # sebelum tanda baca dihapus, lihat stopword_lisan.py
@@ -144,10 +148,14 @@ def clean_tokens(text: str, cfg: TextConfig = TextConfig()) -> list[str]:
         tokens = hapus_stopword_lisan(tokens)
     if cfg.stopword:
         tokens = remove_stopwords(tokens)
+    if stopword_tambahan:
+        tokens = [w for w in tokens if w not in stopword_tambahan]
     if cfg.stemming:
         # catatan: stopword TIDAK dihapus lagi setelah stemming, karena kata bermakna bisa ber-stem
         # menjadi stopword (mis. "perbaikan" -> "baik") dan akan ikut hilang.
-        tokens = [stem_word(w) for w in tokens]
+        tokens = [w if w in kecuali_stem else stem_word(w) for w in tokens]
+        if stopword_tambahan:
+            tokens = [w for w in tokens if w not in stopword_tambahan]
     return [w for w in tokens if len(w) >= cfg.min_len]
 
 
