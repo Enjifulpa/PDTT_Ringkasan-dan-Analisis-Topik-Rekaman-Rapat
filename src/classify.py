@@ -49,6 +49,8 @@ KATEGORI_SEED = {
 # segmen yang tidak cocok dengan kata kunci mana pun jatuh ke sini. Segmen dari video "lainnya" hanya
 # dikoreksi ke kategori lain kalau topik LDA-nya sangat kuat (lihat suggest_labels, p_min_lainnya).
 LABEL_LAIN = "lainnya"
+# Label untuk segmen tanpa pokok bahasan (salam, perkenalan, tata tertib): tidak dipakai untuk klasifikasi.
+LABEL_BUANG = "buang"
 
 
 # ---------------------------------------------------------------- saran label & file label
@@ -192,12 +194,17 @@ def tandai_perlu_cek(id_rapat: list[str], teks: list[str], aturan: dict[str, tup
 
 
 def load_labels(path: Path, min_per_class: int = 5) -> tuple[pd.DataFrame, list[str]]:
-    """Baca label manual. Kategori dengan < min_per_class contoh digabung ke lainnya
+    """Baca label. Label kosong dan label "buang" tidak dipakai. Kategori dengan < min_per_class contoh digabung ke lainnya
     (stratified split & 5-fold CV butuh beberapa contoh per kelas). Return (df berlabel, catatan)."""
     df = read_csv_flexible(path)
     df["label"] = df["label"].str.strip().str.lower().str.replace(r"[\s/-]+", "_", regex=True)
     df = df[df["label"] != ""].copy()
     catatan = []
+    n_buang = int((df["label"] == LABEL_BUANG).sum())
+    if n_buang:
+        catatan.append(f"{n_buang} segmen berlabel '{LABEL_BUANG}' (basa-basi/perkenalan/tata tertib) tidak dipakai "
+                       "untuk pelatihan dan evaluasi klasifikasi; segmen itu tetap ada di dataset dan ringkasan.")
+        df = df[df["label"] != LABEL_BUANG].copy()
     jumlah = df["label"].value_counts()
     langka = jumlah[jumlah < min_per_class].index.tolist()
     if langka:

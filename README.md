@@ -147,8 +147,10 @@ baris `koreksi_lda`, baris yang `saran_kata_kunci`-nya berbeda dari `saran_label
 rapat. Kategori: `tata_ruang`, `infrastruktur`, `pendidikan`, `kesehatan`, `anggaran`, `lainnya`. Kata kunci
 kelima kategori pertama ada di `KATEGORI_SEED` (`src/classify.py`). `lainnya` adalah kategori sisa tanpa kata
 kunci: untuk segmen yang tidak masuk kelima kategori (termasuk doa, sambutan, urusan teknis rapat). Saat training,
-kategori dengan kurang dari 5 segmen digabung ke `lainnya`. Hanya kolom `label` yang dipakai untuk training. Isian `label` tetap aman walau
-file dibuat ulang.
+kategori dengan kurang dari 5 segmen digabung ke `lainnya`. Hanya kolom `label` yang dipakai untuk training. Label
+**`buang`** (basa-basi, perkenalan, tata tertib) tidak dipakai untuk pelatihan dan evaluasi, tetapi segmennya tetap ada
+di dataset dan ringkasan. Kolom `sumber_label` mencatat asal label (`otomatis` atau `usulan_claude`). Isian `label`,
+`perlu_cek`, `alasan_cek`, `sumber_label`, dan urutan baris tetap aman walau file dibuat ulang.
 
 **Evaluasi.** Bagian I menilai setiap model dengan dua cara, lalu menampilkannya berdampingan
 (`outputs/tables/I_split_acak_vs_lomo.csv`):
@@ -160,6 +162,9 @@ file dibuat ulang.
 Semua model memakai bobot kelas seimbang (`class_weight="balanced"` atau setara) karena jumlah rapat per kategori berbeda.
 
 Selisih keduanya dibahas di analisis kesalahan (I.6), bersama akurasi per rapat dan kata paling berpengaruh tiap kelas.
+I.7 membandingkan tiga versi: semua label, hanya label `usulan_claude`, dan LOMO dengan R17 + R19 (rapat kembar)
+disisihkan bersamaan. **Model aplikasi dipilih berdasarkan F1-macro versi ketiga** karena aplikasi dipakai untuk rapat
+baru; skor split acak terlalu optimis.
 
 ### 6. `data/raw/metadata.csv` — periksa saja
 
