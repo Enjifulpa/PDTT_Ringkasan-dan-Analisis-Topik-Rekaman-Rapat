@@ -32,30 +32,45 @@ Dokumen ini untuk anggota yang membuat web. Bentuk JSON di sini mengikat: web bo
 | `instansi_unit` | tidak | teks | maks. 100 karakter |
 | `sumber_url` | tidak | teks | URL video/rekaman asli |
 
-Validasi berkas dilakukan sebelum diproses: ekstensi **dan** tipe isi (MIME/header berkas) harus audio yang
-didukung, dan ukurannya ≤ 100 MB. Batas durasi audio ditentukan di Tahap C (lihat catatan di bawah).
+Validasi berkas dilakukan sebelum diproses, dan berkas yang tidak lolos langsung ditolak dengan galat (§5):
 
-**Respons.** Transkripsi di CPU butuh waktu (Whisper `small`: ±0,2× durasi audio, jadi rapat 20 menit ±4–5 menit),
-sehingga bentuk respons bergantung pada keputusan di Tahap C:
+- ekstensi, tipe isi (MIME dari browser), **dan** header berkas harus audio yang didukung; video ditolak (`415`);
+- ukuran ≤ 100 MB (`413`);
+- durasi audio ≤ **30 menit** (`422 DURASI_TERLALU_PANJANG`). Rekaman yang lebih panjang dipotong dulu menjadi
+  beberapa bagian lalu diunggah satu per satu.
 
-| Pilihan | Respons `POST /rapat` | Cara web mendapat hasil |
-|---|---|---|
-| **Diproses di background** (usulan) | `202 Accepted` + status `antre` (`post_rapat_202_diterima.json`) | memanggil `GET /rapat/{id_rapat}` tiap beberapa detik sampai `status` = `selesai` atau `gagal` |
-| Diproses langsung | `201 Created` + objek **Rapat** lengkap (`get_rapat_id_selesai.json`) | langsung dari respons (permintaan menunggu beberapa menit) |
+**Respons: diproses di latar belakang.** Transkripsi di CPU butuh waktu (Whisper `small`: ±0,2–0,35× durasi audio
+ditambah ±30 detik memuat model; klip 2,5 menit selesai dalam ±70 detik), jadi `POST /rapat` langsung menjawab
+**`202 Accepted`** dengan status `antre` (`post_rapat_202_diterima.json`) dan header `Location: /rapat/{id_rapat}`.
+Web lalu memanggil `GET /rapat/{id_rapat}` tiap 1–3 detik sampai `status` = `selesai` (objek **Rapat**) atau `gagal`.
 
-Objek **Rapat** sama untuk kedua pilihan, jadi tampilan hasil di web tidak perlu diubah.
+Rapat diproses satu per satu (antrean). Rapat yang belum `selesai` tidak muncul di pencarian dan dashboard.
 
-### Objek status (pilihan background)
+### Objek status (saat `antre`, `diproses`, atau `gagal`)
 
 | Field | Tipe | Keterangan |
 |---|---|---|
-| `id_rapat` | teks | id dari server, mis. `U20261222-0001` (data contoh notebook memakai `R02`…`R19`) |
+| `id_rapat` | teks | id dari server: `U<tanggal>-<nomor urut>`, mis. `U20261222-0001` (data notebook memakai `R02`…`R19`) |
 | `status` | teks | `antre` → `diproses` → `selesai` / `gagal` |
-| `tahap` | teks | saat `diproses`/`gagal`: `praproses_audio`, `transkripsi`, `analisis`, `simpan` |
-| `progres_persen` | angka | perkiraan 0–100 |
-| `posisi_antrean`, `perkiraan_selesai_detik` | angka | hanya saat `antre` |
+| `tahap` | teks | saat `diproses`/`gagal`: tahap yang sedang (atau terakhir) berjalan, lihat tabel di bawah |
+| `tahap_ke`, `jumlah_tahap` | angka | saat `diproses`/`gagal`: urutan tahap, mis. `2` dari `7` |
+| `progres_persen` | angka | perkiraan 0–100 (`antre` = 0) |
+| `posisi_antrean` | angka | hanya saat `antre`: 1 = berikutnya diproses |
+| `perkiraan_selesai_detik` | angka | saat `antre`/`diproses`: perkiraan sisa waktu sampai selesai |
+| `berkas` | objek | `{nama, ukuran_byte, durasi_detik}` berkas yang diunggah |
 | `tautan_status` | teks | path untuk dicek ulang |
 | `error` | objek | hanya saat `gagal` (bentuk sama dengan galat di §5) |
+| `dibuat_pada` | teks | ISO 8601 |
+
+| `tahap` | Label untuk pengguna (usulan) | Progres |
+|---|---|---|
+| `praproses_audio` | Menyiapkan audio | 0–5% |
+| `transkripsi` | Mengubah suara menjadi teks | 5–75% (naik mengikuti posisi audio) |
+| `preprocessing` | Membersihkan teks | 75–80% |
+| `klasifikasi` | Menentukan kategori | 80–84% |
+| `topik` | Menentukan topik | 84–87% |
+| `ringkasan` | Menyusun kata kunci dan notulen | 87–97% |
+| `simpan` | Menyimpan hasil | 97–100% |
 
 Saat `status` = `selesai`, `GET /rapat/{id_rapat}` mengembalikan objek **Rapat**.
 
@@ -168,12 +183,12 @@ Semua dibuat dari hasil notebook (14 rapat, sudah dianonimkan) oleh `api/mock/bu
 
 | File | Endpoint |
 |---|---|
-| `post_rapat_202_diterima.json` | `POST /rapat` (pilihan background) |
+| `post_rapat_202_diterima.json` | `POST /rapat` |
 | `get_rapat_id_diproses.json`, `get_rapat_id_gagal.json` | `GET /rapat/{id}` saat diproses / gagal |
-| `get_rapat_id_selesai.json` | objek **Rapat** (`GET /rapat/{id}`, atau `POST /rapat` pilihan langsung) |
+| `get_rapat_id_selesai.json` | objek **Rapat** (`GET /rapat/{id}` saat selesai) |
 | `get_rapat_q_tanah.json`, `get_rapat_semua.json` | `GET /rapat` |
 | `get_statistik_topik.json` | `GET /statistik/topik` |
-| `error_*.json` | contoh galat |
+| `error_*.json` | contoh galat (termasuk `error_422_durasi_terlalu_panjang.json`) |
 
 ---
 
@@ -189,19 +204,26 @@ Semua galat memakai bentuk yang sama:
 |---|---|---|
 | 400 | `BERKAS_KOSONG` | field `berkas` tidak ada atau 0 byte |
 | 404 | `RAPAT_TIDAK_DITEMUKAN` | `id_rapat` tidak ada |
+| 404 | `TIDAK_DITEMUKAN` | alamat (path) tidak ada |
 | 413 | `BERKAS_TERLALU_BESAR` | > 100 MB |
 | 415 | `TIPE_TIDAK_DIDUKUNG` | bukan WAV/MP3/M4A/OGG/FLAC |
 | 422 | `VALIDASI_GAGAL` | isian/parameter tidak valid (mis. format tanggal) |
 | 422 | `AUDIO_TIDAK_TERBACA` | berkas rusak atau tidak bisa didekode |
-| 422 | `DURASI_TERLALU_PANJANG` | melebihi batas durasi (kalau batas durasi dipakai) |
+| 422 | `DURASI_TERLALU_PANJANG` | durasi audio > 30 menit (`detail`: `durasi_detik`, `batas_detik`) |
 | 503 | `DATABASE_TIDAK_TERSEDIA` | MongoDB tidak bisa dihubungi |
 | 500 | `KESALAHAN_SERVER` | kesalahan lain |
+| 500 | `PROSES_TERPUTUS` | hanya di `error` objek status: server dimatikan saat rapat antre/diproses; unggah ulang |
 
 `pesan` boleh langsung ditampilkan ke pengguna. `detail` untuk debugging.
 
 ---
 
-## 6. Yang belum diputuskan (Tahap C)
+## 6. Catatan implementasi
 
-- Diproses di background (`202` + `GET /rapat/{id_rapat}`) atau langsung (`201`).
-- Batas durasi audio (mis. 30 menit untuk demo).
+- Server: `python -m uvicorn api.main:app --port 8000` (lihat README). Semua permintaan dicatat satu baris di log.
+- `AUDIO_TIDAK_TERBACA` dan `DURASI_TERLALU_PANJANG` biasanya langsung dijawab `POST /rapat`. Kalau audio baru
+  ketahuan rusak saat diproses, galat yang sama muncul di `error` objek status (`status` = `gagal`).
+- Berkas audio yang diunggah dihapus setelah diproses (berhasil atau gagal). Yang disimpan hanya teks yang sudah
+  dianonimkan.
+- Nomor `topik` sama dengan data notebook (model `NMF k=11`). Nama dan kata kunci tiap topik disimpan di koleksi
+  MongoDB `topik`, jadi rapat baru masuk ke topik yang sama di dashboard.

@@ -16,6 +16,8 @@ data/raw/*
 *.wav
 *.mp3
 *.m4a
+*.ogg
+*.flac
 
 # hasil yang bisa dibuat ulang dari notebook
 outputs/
@@ -25,3 +27,7 @@ models/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
+
+# pengaturan editor lokal
+.vscode/

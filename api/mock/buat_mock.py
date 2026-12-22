@@ -75,7 +75,7 @@ def rapat_detail(i: str, n_segmen: int | None = None, n_kata_transkrip: int | No
         "jumlah_segmen": len(segs),
         "segmen_perlu_dicek": sum(s["perlu_dicek"] for s in segs),
         "segmen": segs[:n_segmen] if n_segmen else segs,
-        "model": {"whisper": cfg["whisper_model"], "klasifikasi": cfg["classifier_name"], "topik": cfg["topic_model"],
+        "model": {"whisper": m["model"]["whisper"], "klasifikasi": cfg["classifier_name"], "topik": cfg["topic_model"],
                   "ringkasan": cfg["summary_method"]},
         "dibuat_pada": DIBUAT,
     }
@@ -207,13 +207,16 @@ if __name__ == "__main__":
         "perkiraan_selesai_detik": 290, "berkas": {"nama": "rapat_dinkes.mp3", "ukuran_byte": 19_405_312,
                                                      "durasi_detik": 1200.0},
         "tautan_status": "/rapat/U20261222-0001", "dibuat_pada": DIBUAT})
+    berkas = {"nama": "rapat_dinkes.mp3", "ukuran_byte": 19_405_312, "durasi_detik": 1200.0}
     tulis("get_rapat_id_diproses.json", {
-        "id_rapat": "U20261222-0001", "status": "diproses", "tahap": "transkripsi", "progres_persen": 35,
+        "id_rapat": "U20261222-0001", "status": "diproses", "tahap": "transkripsi", "tahap_ke": 2, "jumlah_tahap": 7,
+        "progres_persen": 35, "perkiraan_selesai_detik": 205, "berkas": berkas,
         "tautan_status": "/rapat/U20261222-0001", "dibuat_pada": DIBUAT})
     tulis("get_rapat_id_selesai.json", rapat_detail(contoh, n_segmen=8, n_kata_transkrip=80))
     tulis("get_rapat_id_gagal.json", {
-        "id_rapat": "U20261222-0002", "status": "gagal", "tahap": "transkripsi",
+        "id_rapat": "U20261222-0002", "status": "gagal", "tahap": "transkripsi", "tahap_ke": 2, "jumlah_tahap": 7,
         "error": galat(422, "AUDIO_TIDAK_TERBACA", "Berkas audio tidak bisa didekode.")["error"],
+        "berkas": {"nama": "rekaman_rusak.m4a", "ukuran_byte": 2_097_152, "durasi_detik": 640.0},
         "tautan_status": "/rapat/U20261222-0002", "dibuat_pada": DIBUAT})
     tulis("get_rapat_q_tanah.json", cari("tanah"))
     semua = cari("")  # tanpa q: semua rapat, terbaru dulu
@@ -229,5 +232,8 @@ if __name__ == "__main__":
           {"tipe": "video/mp4", "diizinkan": ["audio/wav", "audio/mpeg", "audio/mp4", "audio/ogg", "audio/flac"]}))
     tulis("error_422_validasi.json", galat(422, "VALIDASI_GAGAL", "Isian tidak valid.",
           {"field": "tanggal", "nilai": "22-12-2026", "format": "YYYY-MM-DD"}))
+    tulis("error_422_durasi_terlalu_panjang.json", galat(422, "DURASI_TERLALU_PANJANG",
+          "Durasi audio 45,0 menit melebihi batas 30 menit. Potong rekamannya menjadi beberapa bagian lalu unggah "
+          "satu per satu.", {"durasi_detik": 2700.0, "batas_detik": 1800}))
     tulis("error_404_tidak_ditemukan.json", galat(404, "RAPAT_TIDAK_DITEMUKAN", "Rapat dengan id tersebut tidak ada.",
           {"id_rapat": "U20261222-9999"}))

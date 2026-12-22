@@ -1,0 +1,11 @@
+{
+  "error": {
+    "status": 422,
+    "kode": "DURASI_TERLALU_PANJANG",
+    "pesan": "Durasi audio 45,0 menit melebihi batas 30 menit. Potong rekamannya menjadi beberapa bagian lalu unggah satu per satu.",
+    "detail": {
+      "durasi_detik": 2700.0,
+      "batas_detik": 1800
+    }
+  }
+}

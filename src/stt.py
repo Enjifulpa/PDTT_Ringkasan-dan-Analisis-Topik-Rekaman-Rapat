@@ -49,7 +49,8 @@ def load_audio_16k(audio_path: Path):
 
 def transcribe_file(model, audio_path: Path, out_json: Path, model_name: str, language: str = "id",
                     beam_size: int = 5, vad_filter: bool = True, initial_prompt: str | None = None,
-                    offset: float = 0.0, id_rapat: str | None = None, pengaman: dict | None = None) -> dict:
+                    offset: float = 0.0, id_rapat: str | None = None, pengaman: dict | None = None,
+                    progres=None) -> dict:
     """Transkripsi satu file dan simpan JSON (segmen bertimestamp). Kalau JSON sudah ada -> muat saja (cache).
 
     vad_filter=True: Silero VAD membuang bagian tanpa ucapan (hening, musik, jeda) SEBELUM masuk Whisper,
@@ -60,6 +61,9 @@ def transcribe_file(model, audio_path: Path, out_json: Path, model_name: str, la
 
     pengaman: ambang anti-halusinasi (mis. PENGAMAN_HALUSINASI); None = bawaan faster-whisper.
               Dicatat di JSON. Simpan hasil dengan/tanpa pengaman di folder berbeda karena cache hanya melihat path.
+
+    progres: fungsi opsional progres(porsi) dengan porsi 0–1 (posisi segmen terakhir / durasi audio), dipakai API
+             untuk menampilkan kemajuan transkripsi.
     """
     if out_json.exists():
         return json.loads(out_json.read_text(encoding="utf-8"))
@@ -73,6 +77,8 @@ def transcribe_file(model, audio_path: Path, out_json: Path, model_name: str, la
                      "text": s.text.strip(), "avg_logprob": round(s.avg_logprob, 3),
                      "no_speech_prob": round(s.no_speech_prob, 3),
                      "compression_ratio": round(s.compression_ratio, 2), "temperature": s.temperature})
+        if progres is not None and info.duration:
+            progres(min(1.0, s.end / info.duration))
     detik = time.perf_counter() - t0
     hasil = {
         "id_rapat": id_rapat or audio_path.stem,

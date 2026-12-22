@@ -193,7 +193,7 @@
     }
   ],
   "model": {
-    "whisper": "small",
+    "whisper": "large-v3",
     "klasifikasi": "TF-IDF + MultinomialNB [lengkap]",
     "topik": "NMF k=11",
     "ringkasan": "textrank_embedding"

@@ -192,7 +192,7 @@ metadata lama tidak tercampur.
 | `src/` | modul Python (dipakai ulang API di tahap M3) | ya |
 | `models/` | model & `pipeline_config.json` | tidak (besar) |
 | `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
-| `api/` | aplikasi tahap M3: MongoDB (impor, index, agregasi), contoh JSON untuk tim web (`api/mock/`) | ya |
+| `api/` | aplikasi tahap M3: FastAPI, MongoDB (impor, index, agregasi), uji, contoh JSON untuk tim web (`api/mock/`) | ya |
 | `scripts/` | perintah singkat menyalakan/mematikan MongoDB | ya |
 | `docs/` | kontrak API untuk tim web | ya |
 
@@ -243,7 +243,7 @@ metadata lama tidak tercampur.
 | `indobert.py` | fine-tuning IndoBERT opsional (Bagian I) |
 | `summarize.py` | lead-N, TextRank, ROUGE, format notulen (Bagian J) |
 | `export_mongo.py` | dokumen MongoDB `meetings`, `segments`, `topik` (Bagian K) |
-| `inference.py` | `NotulenPipeline`: audio → notulen lengkap, untuk API tahap M3 |
+| `inference.py` | `NotulenPipeline`: audio → transkrip → kategori → topik (NMF) → kata kunci → notulen, untuk API tahap M3 |
 | `utils.py` | seed, timer, simpan grafik/tabel, baca CSV, format waktu |
 
 ## Aplikasi (tahap M3): MongoDB
@@ -290,7 +290,7 @@ Impor bisa dijalankan ulang: dokumen diganti per `_id`. Isi database:
 |---|---|---|
 | `meetings` | satu dokumen per rapat: metadata, transkrip (sudah dianonimkan), notulen, kata kunci, topik dominan, sebaran dan kategori utama | text `cari_teks` (judul ×5, kata kunci ×3, ringkasan), `tanggal`, `kategori_utama` |
 | `segments` | unit ±30 detik: teks, teks bersih, kategori prediksi, skor keyakinan, topik dominan | text `cari_teks` (teks, teks bersih), `id_rapat`+`start`, `topik` |
-| `topik` | topik model aplikasi (NMF k=11): nama dan kata kunci | – |
+| `topik` | topik model aplikasi (NMF k=11): nama dan kata kunci. Rapat baru dari API memakai model yang sama (`models/topic_model.joblib`), jadi nomor topiknya cocok | – |
 
 Ketiga koleksi punya validator `$jsonSchema` (field wajib dan tipenya). Text index memakai `default_language="none"`
 karena MongoDB tidak punya stemmer bahasa Indonesia. Kata pencarian di-stem dengan preprocessing proyek lalu dicocokkan
@@ -300,6 +300,49 @@ ke `teks_bersih`, jadi "tanahnya" juga menemukan "tanah".
 |---|---|
 | `db.py` | koneksi (`MONGODB_URI` dari `.env`), validator skema, index |
 | `impor_mongo.py` | impor `outputs/mongo_export/*.json` |
-| `agregasi.py` | pipeline agregasi dashboard (`GET /statistik/topik`) dan pencarian (`GET /rapat`) |
+| `agregasi.py` | pipeline agregasi dashboard (`GET /statistik/topik`), pencarian (`GET /rapat`), detail dan status rapat |
+| `main.py` | aplikasi FastAPI: 4 endpoint, CORS, log satu baris per permintaan |
+| `validasi.py` | middleware batas ukuran unggahan, cek tipe berkas (ekstensi, MIME, header, ffprobe), durasi ≤ 30 menit, isian form |
+| `pekerja.py` | antrean pemrosesan di latar belakang (satu rapat per waktu), status dan tahap disimpan di MongoDB |
+| `galat.py` | bentuk galat seragam `{"error": {status, kode, pesan, detail}}` |
+| `tests/test_api.py` | uji semua endpoint dengan database terpisah `notulen_uji` dan pipeline palsu (±35 detik) |
+| `tests/uji_alur.py` | uji alur lengkap dengan Whisper sungguhan: unggah → status → selesai → pencarian → dashboard |
 | `mock/` | contoh respons untuk tim web, dibuat oleh `mock/buat_mock.py` |
 
+## Aplikasi (tahap M3): API
+
+Butuh: MongoDB menyala (`scripts\mongo-nyala`), data sudah diimpor, dan folder `models/` dari notebook
+(`classifier.joblib`, `topic_model.joblib`, `pipeline_config.json`). Dari folder proyek, dengan venv aktif:
+
+```powershell
+python -m uvicorn api.main:app --port 8000 --no-access-log
+```
+
+Buka `http://localhost:8000/docs` untuk mencoba endpoint dari browser. Kontrak lengkap: `docs/kontrak_api.md`.
+
+| Endpoint | Isi |
+|---|---|
+| `POST /rapat` | unggah audio (WAV/MP3/M4A/OGG/FLAC, ≤ 100 MB, ≤ 30 menit) + judul, tanggal, instansi, URL sumber → `202` + `id_rapat` |
+| `GET /rapat/{id_rapat}` | status (`antre`/`diproses` + tahap dan progres/`gagal`) atau hasil lengkap kalau `selesai` |
+| `GET /rapat?q=` | pencarian (text index) atau daftar rapat, dengan filter kategori/tanggal dan halaman |
+| `GET /statistik/topik` | data dashboard: topik, kategori, tren tahunan, keyakinan, rekomendasi |
+
+Unggahan diproses di latar belakang, satu per satu: praproses audio → transkripsi (Whisper `small`) → preprocessing
+→ klasifikasi → topik → ringkasan → simpan. Klip 2,5 menit selesai dalam ±70 detik di laptop CPU. Audio yang diunggah
+disimpan sementara di `data/uploads/` dan dihapus setelah diproses. Kalau server dimatikan saat ada rapat yang sedang
+diproses, rapat itu ditandai `gagal` (`PROSES_TERPUTUS`) saat server menyala lagi.
+
+Log satu baris per permintaan tampil di terminal dan tersimpan di `outputs/logs/api.log`, mis.
+`2026-12-22 23:35:38 INFO GET /statistik/topik 200 20ms`.
+
+**Pengujian:**
+
+```powershell
+python -m pytest api/tests -q                                   # semua endpoint, ±35 detik, database notulen_uji
+python -m api.tests.uji_alur data/demo/demo_R11_pendidikan.wav  # server harus jalan; Whisper sungguhan
+```
+
+Klip demo (`data/demo/`, tidak di-commit) diambil dari audio varian b rapat R11, detik 213–368 (2,6 menit, topik
+pendidikan). Membuatnya ulang:
+`ffmpeg -ss 213.3 -t 155 -i data/interim/audio_prep/b/R11.wav -c:a pcm_s16le data/demo/demo_R11_pendidikan.wav`.
+`uji_alur.py` menghapus rapat uji dari database setelah selesai (`--simpan` untuk menyimpannya).

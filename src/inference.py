@@ -3,10 +3,13 @@
 Konfigurasi & model dibaca dari folder models/ yang ditulis notebook (Bagian K):
   models/pipeline_config.json   pengaturan (model Whisper, embedding, parameter segmentasi, dll.)
   models/classifier.joblib      model klasifikasi terbaik (opsional; tanpa ini kategori = None)
+  models/topic_model.joblib     model topik aplikasi NMF (opsional; tanpa ini topik_dominan = [])
 
 Contoh:
   from src.inference import NotulenPipeline
   hasil = NotulenPipeline("models").run("rapat_baru.wav", id_rapat="R99", meta={"judul": "..."})
+
+Kemajuan proses: run(..., progres=fungsi) memanggil fungsi(tahap, persen) di setiap tahap (lihat TAHAP).
 """
 from __future__ import annotations
 
@@ -15,11 +18,16 @@ import tempfile
 from pathlib import Path
 
 import joblib
+import numpy as np
 import soundfile as sf
 
 from src import anonymize as an
-from src import audio_prep, features, preprocess, quality, stt, summarize
+from src import audio_prep, features, preprocess, quality, stopword_topik, stt, summarize, topics
 from src.export_mongo import meeting_doc, segment_doc
+
+# tahap proses dan rentang progres (persen) perkiraan; "simpan" (97–100) dikerjakan pemanggil (API)
+TAHAP = {"praproses_audio": (0, 5), "transkripsi": (5, 75), "preprocessing": (75, 80), "klasifikasi": (80, 84),
+         "topik": (84, 87), "ringkasan": (87, 97), "simpan": (97, 100)}
 
 
 class NotulenPipeline:
@@ -38,6 +46,8 @@ class NotulenPipeline:
         self.clf = joblib.load(clf_path) if clf_path.exists() else None
         self.text_cfg = preprocess.TextConfig(**self.cfg.get("text_config", {}))
         self.names = an.load_name_list(self.root / self.cfg.get("daftar_nama", "data/reference/daftar_nama.txt"))
+        topik_path = self.models_dir / (self.cfg.get("topic_file") or "topic_model.joblib")
+        self.topik = joblib.load(topik_path) if topik_path.exists() else None
         self._whisper = None
 
     @property
@@ -46,14 +56,37 @@ class NotulenPipeline:
             self._whisper = stt.load_whisper(self.cfg["whisper_model"])
         return self._whisper
 
+    def model_info(self) -> dict:
+        return {"whisper": self.cfg["whisper_model"], "audio_varian": self.cfg.get("audio_varian", "b"),
+                "klasifikasi": self.cfg.get("classifier_name"),
+                "topik": self.topik["model"] if self.topik else None, "ringkasan": self.cfg.get("summary_method")}
+
+    def topik_segmen(self, teks: list[str]) -> tuple[list[int | None], list[dict]]:
+        """Topik dominan tiap segmen + 3 topik teratas rapat (rata-rata proporsi), dengan model NMF aplikasi."""
+        if self.topik is None or not teks:
+            return [None] * len(teks), []
+        docs = [stopword_topik.teks_topik(t, self.text_cfg) for t in teks]
+        D = topics.doc_topic_nmf(self.topik["nmf"].transform(self.topik["vectorizer"].transform(docs)))
+        per_seg = [int(r.argmax()) if r.sum() > 0 else None for r in D]
+        rata = D.mean(axis=0)
+        dominan = [{"topik": int(t), "nama": self.topik["nama"][int(t)], "bobot": round(float(rata[t]), 4)}
+                   for t in np.argsort(rata)[::-1][:3] if rata[t] > 0]
+        return per_seg, dominan
+
     def run(self, audio_path: str | Path, id_rapat: str | None = None, meta: dict | None = None,
-            work_dir: str | Path | None = None) -> dict:
+            work_dir: str | Path | None = None, progres=None) -> dict:
+        def lapor(tahap: str, porsi: float = 0.0):
+            if progres is not None:
+                a, b = TAHAP[tahap]
+                progres(tahap, int(a + (b - a) * porsi))
+
         audio_path = Path(audio_path)
         id_rapat = id_rapat or audio_path.stem
         meta = {"id_rapat": id_rapat, **(meta or {})}
         work = Path(work_dir or tempfile.mkdtemp(prefix="notulen_"))
 
         # 1) preprocessing audio: varian yang terpilih di notebook (Bagian C–D), tanpa trimming -> offset 0
+        lapor("praproses_audio")
         varian = self.cfg.get("audio_varian", "b")
         wav = work / f"{id_rapat}_{varian}.wav"
         if varian == "mentah":
@@ -64,12 +97,15 @@ class NotulenPipeline:
         offset = 0.0
 
         # 2) speech-to-text (cache JSON di work_dir)
+        lapor("transkripsi")
+        _ = self.whisper                                   # muat model dulu (dihitung bagian dari transkripsi)
         tr = stt.transcribe_file(self.whisper, wav, work / f"{id_rapat}.json", self.cfg["whisper_model"],
                                  offset=offset, id_rapat=id_rapat,
                                  vad_filter=self.cfg.get("whisper_vad_filter", True),
                                  beam_size=self.cfg.get("whisper_beam_size", 5),
                                  initial_prompt=self.cfg.get("initial_prompt"),
-                                 pengaman=self.cfg.get("whisper_pengaman"))
+                                 pengaman=self.cfg.get("whisper_pengaman"),
+                                 progres=lambda x: lapor("transkripsi", x))
 
         # 2b) buang loop halusinasi, cuplikan putar ulang, dan teks berulang panjang (sama dengan Bagian D.5)
         segs_bersih, _ = quality.bersihkan_segmen(tr["segments"],
@@ -77,11 +113,13 @@ class NotulenPipeline:
         tr = {**tr, "segments": segs_bersih}
 
         # 3) anonimisasi + segmentasi + teks bersih
+        lapor("preprocessing")
         segs = [{**s, "text": an.anonymize(s["text"], self.names)[0]} for s in tr["segments"]]
         units = preprocess.merge_segments(segs, **self.cfg.get("segment_params", {}))
         bersih = [preprocess.clean_text(u["text"], self.text_cfg) for u in units]
 
         # 4) klasifikasi kategori per segmen
+        lapor("klasifikasi")
         kategori, skor = [None] * len(units), [None] * len(units)
         if self.clf is not None and units:
             from src.classify import confidence
@@ -90,7 +128,12 @@ class NotulenPipeline:
             kategori = [str(k) for k in self.clf.predict(X)]
             skor = [float(v) for v in confidence(self.clf, X)]
 
-        # 5) kata kunci (YAKE: tidak butuh korpus lain) + ringkasan TextRank
+        # 5) topik dominan per segmen dan per rapat (model topik aplikasi, Bagian H)
+        lapor("topik")
+        topik_seg, topik_dominan = self.topik_segmen([u["text"] for u in units])
+
+        # 6) kata kunci (YAKE: tidak butuh korpus lain) + ringkasan TextRank
+        lapor("ringkasan")
         teks_baca = preprocess.light_clean(" ".join(s["text"] for s in segs))
         tanpa_stem = preprocess.TextConfig(stemming=False)
         kata_kunci = features.keywords_yake(preprocess.clean_text(teks_baca, tanpa_stem), k=10)
@@ -111,10 +154,10 @@ class NotulenPipeline:
             if k is not None:
                 dist[k] = dist.get(k, 0) + 1
         meeting = meeting_doc(meta, tr["durasi_audio_detik"], " ".join(s["text"] for s in segs), ringkasan,
-                              kata_kunci, [], dist, {"whisper": self.cfg["whisper_model"],
-                                                     "classifier": self.cfg.get("classifier_name")})
+                              kata_kunci, topik_dominan, dist, self.model_info())
         segments = [segment_doc(f"{id_rapat}_{i:04d}", id_rapat, u["start"], u["end"], u["text"], b,
-                                k, None if s is None else float(s))
-                    for i, (u, b, k, s) in enumerate(zip(units, bersih, kategori, skor))]
+                                k, None if s is None else float(s), t)
+                    for i, (u, b, k, s, t) in enumerate(zip(units, bersih, kategori, skor, topik_seg))]
+        lapor("ringkasan", 1.0)
         return {"meeting": meeting, "segments": segments,
-                "notulen_md": summarize.format_notulen(meta, [], kata_kunci, ringkasan)}
+                "notulen_md": summarize.format_notulen(meta, [d["nama"] for d in topik_dominan], kata_kunci, ringkasan)}

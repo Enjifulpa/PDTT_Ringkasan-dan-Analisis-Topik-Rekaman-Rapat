@@ -308,6 +308,92 @@ def cari_rapat(db: Database, q: str | None = None, kategori=None, dari=None, sam
     return respons(len(urutan), hasil)
 
 
+# ---------------------------------------------------------------- detail & status satu rapat
+def pipeline_detail(id_rapat: str) -> list[dict]:
+    """meetings + segments (join) -> objek Rapat."""
+    return [
+        {"$match": {"_id": id_rapat}},
+        {"$lookup": {"from": "segments", "localField": "_id", "foreignField": "id_rapat",
+                     "pipeline": [{"$sort": {"start": 1}},
+                                  {"$project": {"_id": 0, "id_segmen": "$_id", "start": 1, "end": 1, "teks": 1,
+                                                "kategori": "$kategori_prediksi", "skor_keyakinan": 1}}],
+                     "as": "segmen"}},
+    ]
+
+
+def _kategori_list(dist: dict) -> list[dict]:
+    total = sum(dist.values()) or 1
+    return [{"kategori": k, "jumlah_segmen": v, "persen": round(100 * v / total, 1)}
+            for k, v in sorted(dist.items(), key=lambda x: -x[1])]
+
+
+def _iso(dt) -> str | None:
+    """Waktu disimpan UTC; ditampilkan dalam zona waktu lokal server (mis. +08:00)."""
+    return dt.astimezone().isoformat(timespec="seconds") if isinstance(dt, datetime) else dt
+
+
+def objek_rapat(m: dict, metode_ringkasan: str | None = None) -> dict:
+    segmen = [{**s, "waktu": jam(s["start"]),
+               "perlu_dicek": s.get("skor_keyakinan") is not None and s["skor_keyakinan"] < AMBANG_KEYAKINAN}
+              for s in m.get("segmen", [])]
+    segmen = [{k: s.get(k) for k in ("id_segmen", "start", "end", "waktu", "teks", "kategori", "skor_keyakinan",
+                                     "perlu_dicek")} for s in segmen]
+    model = dict(m.get("model") or {})
+    model.setdefault("ringkasan", metode_ringkasan)
+    return {
+        "id_rapat": m["_id"], "status": "selesai",
+        "judul": m.get("judul") or None,
+        "tanggal": m["tanggal"].strftime("%Y-%m-%d") if isinstance(m.get("tanggal"), datetime) else None,
+        "instansi_unit": m.get("instansi_unit") or None, "sumber": m.get("sumber"),
+        "durasi_detik": m.get("durasi_detik"), "kategori_utama": m.get("kategori_utama"),
+        "kategori_distribusi": _kategori_list(m.get("kategori_distribusi") or {}),
+        "topik_dominan": m.get("topik_dominan") or [], "kata_kunci": m.get("kata_kunci") or [],
+        "ringkasan": [{**k, "waktu": jam(k["start"])} for k in m.get("ringkasan") or []],
+        "transkrip": m.get("transkrip") or "",
+        "jumlah_segmen": len(segmen), "segmen_perlu_dicek": sum(s["perlu_dicek"] for s in segmen),
+        "segmen": segmen,
+        "model": {k: model.get(k) for k in ("whisper", "klasifikasi", "topik", "ringkasan")},
+        "dibuat_pada": _iso(m.get("dibuat_pada")),
+    }
+
+
+def objek_status(db: Database, m: dict) -> dict:
+    """Objek status untuk rapat yang antre / diproses / gagal."""
+    from api.pekerja import URUTAN_TAHAP, perkiraan_detik
+    st = m["status"]
+    hasil = {"id_rapat": m["_id"], "status": st}
+    if st in ("diproses", "gagal") and m.get("tahap"):
+        hasil |= {"tahap": m["tahap"], "tahap_ke": URUTAN_TAHAP.index(m["tahap"]) + 1,
+                  "jumlah_tahap": len(URUTAN_TAHAP)}
+    if st == "diproses":
+        hasil["progres_persen"] = m.get("progres_persen", 0)
+        sisa = perkiraan_detik(m.get("durasi_detik", 0)) * (1 - m.get("progres_persen", 0) / 100)
+        hasil["perkiraan_selesai_detik"] = int(round(sisa))
+    if st == "antre":
+        depan = list(db.meetings.find({"status": {"$in": ["antre", "diproses"]},
+                                       "dibuat_pada": {"$lt": m["dibuat_pada"]}},
+                                      {"status": 1, "durasi_detik": 1, "progres_persen": 1}))
+        tunggu = sum(perkiraan_detik(d.get("durasi_detik", 0)) * (1 - d.get("progres_persen", 0) / 100) for d in depan)
+        hasil |= {"posisi_antrean": sum(d["status"] == "antre" for d in depan) + 1, "progres_persen": 0,
+                  "perkiraan_selesai_detik": int(round(tunggu + perkiraan_detik(m.get("durasi_detik", 0))))}
+    if st == "gagal":
+        hasil["error"] = m.get("error") or {"status": 500, "kode": "KESALAHAN_SERVER", "pesan": "Proses gagal.",
+                                            "detail": {}}
+    if m.get("berkas"):
+        hasil["berkas"] = m["berkas"]
+    return hasil | {"tautan_status": f"/rapat/{m['_id']}", "dibuat_pada": _iso(m.get("dibuat_pada"))}
+
+
+def detail_rapat(db: Database, id_rapat: str, metode_ringkasan: str | None = None) -> dict | None:
+    """Isi respons GET /rapat/{id_rapat}: objek Rapat (selesai) atau objek status. None = tidak ada."""
+    m = db.meetings.find_one({"_id": id_rapat}, {"_id": 1, "status": 1})
+    if m is None:
+        return None
+    if m.get("status", "selesai") != "selesai":
+        return objek_status(db, db.meetings.find_one({"_id": id_rapat}))
+    return objek_rapat(next(db.meetings.aggregate(pipeline_detail(id_rapat))), metode_ringkasan)
+
+
 if __name__ == "__main__":
     import json
 
