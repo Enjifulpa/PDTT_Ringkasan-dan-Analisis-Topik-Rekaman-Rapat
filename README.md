@@ -51,6 +51,17 @@ Untuk Google Colab, lihat [Menjalankan di Google Colab](#menjalankan-di-google-c
 
 ## Menjalankan di Google Colab
 
+> **Petunjuk untuk dosen**
+> 1. Buka link folder **PDTT_Kasus7** yang kami bagikan → klik kanan folder → *Atur* → *Tambahkan pintasan*
+>    (*Organize → Add shortcut*) → **My Drive**.
+> 2. Buka `PDTT_Kasus7/notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb` → *Buka dengan* → *Google Colaboratory*.
+> 3. *Runtime* → *Run all* → izinkan akses Google Drive.
+>
+> Tidak ada yang perlu diubah: notebook menemukan folder proyek sendiri dan memasang paket yang belum ada.
+> Kalau folder tidak ditemukan, notebook berhenti dengan pesan *"Tambahkan pintasan folder PDTT_Kasus7 ke
+> My Drive"*. Audio dan transkrip asli tidak dibagikan (memuat nama asli), jadi Bagian B–D menampilkan hasil
+> tersimpan; Bagian E–L dihitung ulang dari transkrip yang sudah dianonimkan.
+
 Di Colab notebook berjalan **tanpa audio dan tanpa nama asli**, dengan bahan dari folder `outputs/untuk_drive/`.
 Cukup *Run all*, tanpa perlu mengubah apa pun selain lokasi folder.
 
@@ -76,18 +87,23 @@ WER, `daftar_nama.txt`, `kandidat_nama.txt`, draf, dan `.env`. Folder ini tidak 
 
 **2. Unggah ke Google Drive.** Buka drive.google.com → *My Drive* → seret folder `PDTT_Kasus7` (dari
 `outputs/untuk_drive/`) ke sana, sehingga terbentuk `My Drive/PDTT_Kasus7/src`, `.../notebooks`, dan seterusnya.
-Bagikan folder hanya ke anggota kelompok, bukan "siapa saja yang punya link".
+Bagikan folder hanya ke anggota kelompok dan dosen (akses *Lihat* cukup), bukan "siapa saja yang punya link".
 
 **3. Buka dan jalankan.** Di Drive, klik kanan `PDTT_Kasus7/notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb` →
 *Open with* → *Google Colaboratory*.
-- Kalau folder diletakkan di tempat lain, ubah `PROJECT_ROOT` di sel kode pertama
-  (bawaan `"/content/drive/MyDrive/PDTT_Kasus7"`).
+- Folder proyek dicari otomatis: semua folder bernama `PDTT_Kasus7…` yang berisi `src/` dan `requirements.txt`
+  di My Drive sampai 3 tingkat, termasuk pintasan (*shortcut*) dan Shared drives. Kalau tidak ketemu, dipakai
+  `PROJECT_ROOT_BAWAAN` (`/content/drive/MyDrive/PDTT_Kasus7`). Kalau itu juga tidak ada, notebook berhenti dengan
+  pesan "Tambahkan pintasan folder PDTT_Kasus7 ke My Drive". Isi `PROJECT_ROOT` di sel kode pertama hanya kalau
+  pencarian memilih folder yang salah.
+- Kalau folder Drive hanya bisa dibaca (akses *Lihat*), notebook menyalinnya (±11 MB) ke `/content/PDTT_Kasus7_kerja`
+  dan bekerja di sana. Hasilnya hilang saat sesi Colab berakhir.
 - *Runtime* → *Run all* → izinkan akses Google Drive saat diminta. Runtime CPU sudah cukup.
 - Sel deteksi lingkungan memasang paket yang belum ada di Colab, tanpa pin versi. Paket audio (faster-whisper
   dll.) tidak dipasang, kecuali `PASANG_PAKET_AUDIO = True`.
 - Jalan pertama juga mengunduh model embedding dan memakan waktu lebih lama.
 
-Hasil (tabel, grafik, notulen, `outputs/mongo/`, `models/`) ditulis ke folder Drive yang sama. Mengubah lalu
+Hasil (tabel, grafik, notulen, `outputs/mongo_export/`, `models/`) ditulis ke folder Drive yang sama (kalau bisa ditulisi). Mengubah lalu
 menyimpan model di Colab tidak memengaruhi laptop; salin balik secara manual kalau memang dibutuhkan. Kalau
 data di laptop berubah (label, transkrip, ringkasan manual), jalankan ulang langkah 1 dan unggah ulang.
 
