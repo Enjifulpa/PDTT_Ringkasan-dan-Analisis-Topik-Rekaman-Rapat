@@ -2,6 +2,7 @@
 .venv/
 .env
 .env.*
+!.env.example
 
 # seluruh data TIDAK di-commit (audio berhak cipta, transkrip mentah/manual & daftar_nama.txt memuat nama asli),
 # kecuali daftar sumber video dan metadata-nya

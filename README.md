@@ -192,6 +192,9 @@ metadata lama tidak tercampur.
 | `src/` | modul Python (dipakai ulang API di tahap M3) | ya |
 | `models/` | model & `pipeline_config.json` | tidak (besar) |
 | `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
+| `api/` | aplikasi tahap M3: MongoDB (impor, index, agregasi), contoh JSON untuk tim web (`api/mock/`) | ya |
+| `scripts/` | perintah singkat menyalakan/mematikan MongoDB | ya |
+| `docs/` | kontrak API untuk tim web | ya |
 
 ## Cara berkontribusi
 
@@ -239,6 +242,64 @@ metadata lama tidak tercampur.
 | `classify.py` | saran label, file label, model klasifikasi & metrik (Bagian I) |
 | `indobert.py` | fine-tuning IndoBERT opsional (Bagian I) |
 | `summarize.py` | lead-N, TextRank, ROUGE, format notulen (Bagian J) |
-| `export_mongo.py` | dokumen MongoDB `meetings` & `segments` (Bagian K) |
+| `export_mongo.py` | dokumen MongoDB `meetings`, `segments`, `topik` (Bagian K) |
 | `inference.py` | `NotulenPipeline`: audio → notulen lengkap, untuk API tahap M3 |
 | `utils.py` | seed, timer, simpan grafik/tabel, baca CSV, format waktu |
+
+## Aplikasi (tahap M3): MongoDB
+
+Kontrak API untuk tim web ada di `docs/kontrak_api.md`, contoh respons di `api/mock/`.
+
+**Pasang sekali (Windows).** MongoDB Community Server dan alatnya dipasang dari paket resmi winget:
+
+```powershell
+winget install --id MongoDB.Server -e          # server + layanan Windows "MongoDB"
+winget install --id MongoDB.Shell -e           # mongosh
+winget install --id MongoDB.DatabaseTools -e   # mongoimport, mongodump, ...
+winget install --id MongoDB.Compass.Full -e    # Compass (GUI, opsional)
+Set-Service MongoDB -StartupType Manual        # PowerShell admin: tidak menyala otomatis saat laptop dinyalakan
+```
+
+Kalau layanan `MongoDB` tidak muncul (`Get-Service MongoDB`), jalankan ulang penginstal server dengan fitur layanan:
+`msiexec /i mongodb-windows-x86_64-<versi>-signed.msi ADDLOCAL=ServerService SHOULD_INSTALL_COMPASS=0`.
+Server hanya mendengarkan `127.0.0.1:27017`, jadi tidak bisa diakses dari laptop lain.
+
+**Menyalakan dan mematikan** (dari folder proyek; jendela UAC muncul karena mengatur layanan Windows butuh hak admin):
+
+```powershell
+scripts\mongo-nyala     # Start-Service MongoDB
+scripts\mongo-mati      # Stop-Service MongoDB
+```
+
+Nyalakan hanya saat mengerjakan aplikasi, dan matikan lagi setelah selesai supaya RAM tidak terpakai.
+
+**Alamat database.** Salin `.env.example` menjadi `.env` (`copy .env.example .env`). Isinya
+`MONGODB_URI=mongodb://localhost:27017/notulen` (nama database = `notulen`). `.env` tidak di-commit.
+
+**Impor hasil notebook** (setelah Bagian K menulis `outputs/mongo_export/`):
+
+```powershell
+python -m api.impor_mongo          # tambahkan --kosongkan untuk menghapus koleksi dulu
+python -m api.agregasi             # cek: ringkasan dashboard dan rekomendasi
+python -m api.agregasi tanah       # cek: pencarian
+```
+
+Impor bisa dijalankan ulang: dokumen diganti per `_id`. Isi database:
+
+| Koleksi | Isi | Index |
+|---|---|---|
+| `meetings` | satu dokumen per rapat: metadata, transkrip (sudah dianonimkan), notulen, kata kunci, topik dominan, sebaran dan kategori utama | text `cari_teks` (judul ×5, kata kunci ×3, ringkasan), `tanggal`, `kategori_utama` |
+| `segments` | unit ±30 detik: teks, teks bersih, kategori prediksi, skor keyakinan, topik dominan | text `cari_teks` (teks, teks bersih), `id_rapat`+`start`, `topik` |
+| `topik` | topik model aplikasi (NMF k=11): nama dan kata kunci | – |
+
+Ketiga koleksi punya validator `$jsonSchema` (field wajib dan tipenya). Text index memakai `default_language="none"`
+karena MongoDB tidak punya stemmer bahasa Indonesia. Kata pencarian di-stem dengan preprocessing proyek lalu dicocokkan
+ke `teks_bersih`, jadi "tanahnya" juga menemukan "tanah".
+
+| File `api/` | Isi |
+|---|---|
+| `db.py` | koneksi (`MONGODB_URI` dari `.env`), validator skema, index |
+| `impor_mongo.py` | impor `outputs/mongo_export/*.json` |
+| `agregasi.py` | pipeline agregasi dashboard (`GET /statistik/topik`) dan pencarian (`GET /rapat`) |
+| `mock/` | contoh respons untuk tim web, dibuat oleh `mock/buat_mock.py` |
+

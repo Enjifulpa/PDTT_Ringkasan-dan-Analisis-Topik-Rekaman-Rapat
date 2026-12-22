@@ -54,3 +54,8 @@ torch==2.15.0
 transformers==5.27.0
 accelerate==1.16.0
 datasets==5.2.0
+
+# --- aplikasi (M3): database ---
+pymongo==4.20.3
+python-dotenv==1.2.4      # membaca MONGODB_URI dari file .env
+

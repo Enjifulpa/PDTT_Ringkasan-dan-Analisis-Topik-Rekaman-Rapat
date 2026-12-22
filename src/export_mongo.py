@@ -1,8 +1,7 @@
-"""Bagian K: bentuk dokumen MongoDB (koleksi `meetings` dan `segments`) + tulis JSON siap mongoimport.
+"""Bagian K: bentuk dokumen MongoDB (koleksi `meetings`, `segments`, `topik`) + tulis JSON (Extended JSON).
 
-Impor (tahap M3):
-  mongoimport --db notulen --collection meetings --jsonArray --file outputs/mongo_export/meetings.json
-  mongoimport --db notulen --collection segments --jsonArray --file outputs/mongo_export/segments.json
+Impor ke MongoDB (tahap M3), dari folder proyek:  python -m api.impor_mongo
+(membaca MONGODB_URI dari .env, mengganti isi ketiga koleksi, lalu membuat index).
 """
 from __future__ import annotations
 
@@ -33,15 +32,29 @@ def meeting_doc(meta: dict, durasi_detik: float, transkrip: str, ringkasan: list
         "kata_kunci": kata_kunci,
         "topik_dominan": topik_dominan,                  # [{"topik": .., "nama": .., "bobot": ..}]
         "kategori_distribusi": kategori_distribusi,      # {"anggaran": 12, ...}
+        "kategori_utama": kategori_utama(kategori_distribusi),
         "model": model_info,
     }
 
 
+def kategori_utama(kategori_distribusi: dict) -> str | None:
+    """Kategori dengan segmen terbanyak (seri: yang muncul lebih dulu di distribusi)."""
+    return max(kategori_distribusi, key=kategori_distribusi.get) if kategori_distribusi else None
+
+
 def segment_doc(id_segmen: str, id_rapat: str, start: float, end: float, teks: str, teks_bersih: str,
-                kategori: str | None, skor: float | None) -> dict:
+                kategori: str | None, skor: float | None, topik: int | None = None) -> dict:
+    """`topik` = topik dominan segmen menurut model topik aplikasi (None kalau tidak ada / outlier BERTopic)."""
     return {"_id": id_segmen, "id_rapat": id_rapat, "start": round(float(start), 2), "end": round(float(end), 2),
             "teks": teks, "teks_bersih": teks_bersih, "kategori_prediksi": kategori,
-            "skor_keyakinan": None if skor is None else round(float(skor), 4)}
+            "skor_keyakinan": None if skor is None else round(float(skor), 4),
+            "topik": None if topik is None or int(topik) < 0 else int(topik)}
+
+
+def topic_docs(kata_topik: dict, nama_topik: dict, model: str, n_kata: int = 10) -> list[dict]:
+    """Koleksi `topik`: satu dokumen per topik model aplikasi -> nama dan kata kunci untuk dashboard."""
+    return [{"_id": int(t), "nama": nama_topik[t], "kata_kunci": list(kata_topik[t])[:n_kata], "model": model}
+            for t in sorted(kata_topik)]
 
 
 def write_json(docs: list[dict], path: Path) -> Path:
