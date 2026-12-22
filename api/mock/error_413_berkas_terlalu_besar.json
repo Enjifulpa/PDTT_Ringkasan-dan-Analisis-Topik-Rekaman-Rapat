@@ -1,0 +1,11 @@
+{
+  "error": {
+    "status": 413,
+    "kode": "BERKAS_TERLALU_BESAR",
+    "pesan": "Ukuran berkas melebihi batas 100 MB.",
+    "detail": {
+      "ukuran_byte": 157286400,
+      "batas_byte": 104857600
+    }
+  }
+}

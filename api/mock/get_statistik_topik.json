@@ -1,0 +1,487 @@
+{
+  "filter": {
+    "dari": null,
+    "sampai": null,
+    "kategori": null
+  },
+  "ringkasan": {
+    "jumlah_rapat": 14,
+    "total_durasi_menit": 280.0,
+    "jumlah_segmen": 411
+  },
+  "model_topik": "NMF k=11",
+  "topik": [
+    {
+      "topik": 7,
+      "nama": "tanah / masyarakat / bang",
+      "kata_kunci": [
+        "tanah",
+        "masyarakat",
+        "bang",
+        "atas",
+        "masalah",
+        "tempat",
+        "adat",
+        "jelas"
+      ],
+      "jumlah_segmen": 70,
+      "persen": 17.0,
+      "jumlah_rapat_dominan": 3,
+      "rapat_dominan": [
+        "R02",
+        "R17",
+        "R19"
+      ]
+    },
+    {
+      "topik": 0,
+      "nama": "sehat / benar / vaksin",
+      "kata_kunci": [
+        "sehat",
+        "benar",
+        "vaksin",
+        "bantu",
+        "daerah",
+        "sakit",
+        "sekarang",
+        "kirim"
+      ],
+      "jumlah_segmen": 51,
+      "persen": 12.4,
+      "jumlah_rapat_dominan": 2,
+      "rapat_dominan": [
+        "R10",
+        "R15"
+      ]
+    },
+    {
+      "topik": 8,
+      "nama": "didik / masa / guru",
+      "kata_kunci": [
+        "didik",
+        "masa",
+        "guru",
+        "kerja",
+        "abdi",
+        "usia",
+        "bijak",
+        "ajar"
+      ],
+      "jumlah_segmen": 51,
+      "persen": 12.4,
+      "jumlah_rapat_dominan": 2,
+      "rapat_dominan": [
+        "R11",
+        "R12"
+      ]
+    },
+    {
+      "topik": 6,
+      "nama": "pariwisata / wisata / kembang",
+      "kata_kunci": [
+        "pariwisata",
+        "wisata",
+        "kembang",
+        "bali",
+        "tingkat",
+        "usaha",
+        "desa",
+        "program"
+      ],
+      "jumlah_segmen": 50,
+      "persen": 12.2,
+      "jumlah_rapat_dominan": 2,
+      "rapat_dominan": [
+        "R07",
+        "R09"
+      ]
+    },
+    {
+      "topik": 3,
+      "nama": "izin / undang / kumpul",
+      "kata_kunci": [
+        "izin",
+        "undang",
+        "kumpul",
+        "sumbang",
+        "nomor",
+        "sosial",
+        "barang",
+        "selenggara"
+      ],
+      "jumlah_segmen": 39,
+      "persen": 9.5,
+      "jumlah_rapat_dominan": 1,
+      "rapat_dominan": [
+        "R05"
+      ]
+    },
+    {
+      "topik": 9,
+      "nama": "uang / bumn / lapor",
+      "kata_kunci": [
+        "uang",
+        "bumn",
+        "lapor",
+        "perintah",
+        "danantara",
+        "apbn",
+        "pusat",
+        "menteri"
+      ],
+      "jumlah_segmen": 37,
+      "persen": 9.0,
+      "jumlah_rapat_dominan": 1,
+      "rapat_dominan": [
+        "R13"
+      ]
+    },
+    {
+      "topik": 1,
+      "nama": "rp / triliun / besar",
+      "kata_kunci": [
+        "rp",
+        "triliun",
+        "besar",
+        "miliar",
+        "guna",
+        "anggar",
+        "realisasi",
+        "pmn"
+      ],
+      "jumlah_segmen": 32,
+      "persen": 7.8,
+      "jumlah_rapat_dominan": 0,
+      "rapat_dominan": []
+    },
+    {
+      "topik": 4,
+      "nama": "subsidi / kompensasi / energi",
+      "kata_kunci": [
+        "subsidi",
+        "kompensasi",
+        "energi",
+        "harga",
+        "sasar",
+        "tepat",
+        "tahun",
+        "perlu"
+      ],
+      "jumlah_segmen": 25,
+      "persen": 6.1,
+      "jumlah_rapat_dominan": 1,
+      "rapat_dominan": [
+        "R16"
+      ]
+    },
+    {
+      "topik": 2,
+      "nama": "tol / jalan / spm",
+      "kata_kunci": [
+        "tol",
+        "jalan",
+        "spm",
+        "no",
+        "atur",
+        "pu",
+        "administratif",
+        "tahun"
+      ],
+      "jumlah_segmen": 22,
+      "persen": 5.4,
+      "jumlah_rapat_dominan": 1,
+      "rapat_dominan": [
+        "R08"
+      ]
+    },
+    {
+      "topik": 10,
+      "nama": "sampah / dumping / open",
+      "kata_kunci": [
+        "sampah",
+        "dumping",
+        "open",
+        "kelola",
+        "akhir",
+        "angka",
+        "tpa",
+        "persen"
+      ],
+      "jumlah_segmen": 22,
+      "persen": 5.4,
+      "jumlah_rapat_dominan": 1,
+      "rapat_dominan": [
+        "R14"
+      ]
+    },
+    {
+      "topik": 5,
+      "nama": "marga / direktur / jasa",
+      "kata_kunci": [
+        "marga",
+        "direktur",
+        "jasa",
+        "utama",
+        "karya",
+        "jaya",
+        "malang",
+        "lingkar"
+      ],
+      "jumlah_segmen": 12,
+      "persen": 2.9,
+      "jumlah_rapat_dominan": 0,
+      "rapat_dominan": []
+    }
+  ],
+  "kategori": [
+    {
+      "kategori": "lainnya",
+      "jumlah_segmen": 87,
+      "persen": 21.2,
+      "jumlah_rapat_utama": 3
+    },
+    {
+      "kategori": "anggaran",
+      "jumlah_segmen": 82,
+      "persen": 20.0,
+      "jumlah_rapat_utama": 2
+    },
+    {
+      "kategori": "tata_ruang",
+      "jumlah_segmen": 80,
+      "persen": 19.5,
+      "jumlah_rapat_utama": 3
+    },
+    {
+      "kategori": "kesehatan",
+      "jumlah_segmen": 58,
+      "persen": 14.1,
+      "jumlah_rapat_utama": 2
+    },
+    {
+      "kategori": "infrastruktur",
+      "jumlah_segmen": 55,
+      "persen": 13.4,
+      "jumlah_rapat_utama": 2
+    },
+    {
+      "kategori": "pendidikan",
+      "jumlah_segmen": 49,
+      "persen": 11.9,
+      "jumlah_rapat_utama": 2
+    }
+  ],
+  "topik_per_rapat": [
+    {
+      "id_rapat": "R02",
+      "judul": "Komisi II DPR RI RDP & RDPU dengan Eselon I ATR/BPN terkait masalah bidang tanah",
+      "tanggal": "2026-05-19",
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": {
+        "topik": 7,
+        "nama": "tanah / masyarakat / bang",
+        "bobot": 0.6233
+      }
+    },
+    {
+      "id_rapat": "R05",
+      "judul": "Rapat dengar pendapat bersama Dinas Sosial Provinsi Bali",
+      "tanggal": "2021-01-07",
+      "kategori_utama": "lainnya",
+      "topik_dominan": {
+        "topik": 3,
+        "nama": "izin / undang / kumpul",
+        "bobot": 0.5804
+      }
+    },
+    {
+      "id_rapat": "R07",
+      "judul": "DPR bersama Menteri PU, Menhub dan Gubernur Bali bahas transportasi wisata Bali",
+      "tanggal": "2026-04-08",
+      "kategori_utama": "infrastruktur",
+      "topik_dominan": {
+        "topik": 6,
+        "nama": "pariwisata / wisata / kembang",
+        "bobot": 0.4367
+      }
+    },
+    {
+      "id_rapat": "R08",
+      "judul": "Komisi V DPR RI RDP Panja SPM jalan tol dengan Dirjen Bina Marga dan BPJT",
+      "tanggal": "2026-07-09",
+      "kategori_utama": "infrastruktur",
+      "topik_dominan": {
+        "topik": 2,
+        "nama": "tol / jalan / spm",
+        "bobot": 0.5131
+      }
+    },
+    {
+      "id_rapat": "R09",
+      "judul": "Komisi VII DPR RI rapat kerja dengan Menteri Pariwisata",
+      "tanggal": "2026-04-01",
+      "kategori_utama": "lainnya",
+      "topik_dominan": {
+        "topik": 6,
+        "nama": "pariwisata / wisata / kembang",
+        "bobot": 0.6799
+      }
+    },
+    {
+      "id_rapat": "R10",
+      "judul": "Komisi IX DPR RI rapat kerja dengan Menteri Kesehatan",
+      "tanggal": "2026-08-27",
+      "kategori_utama": "kesehatan",
+      "topik_dominan": {
+        "topik": 0,
+        "nama": "sehat / benar / vaksin",
+        "bobot": 0.6176
+      }
+    },
+    {
+      "id_rapat": "R11",
+      "judul": "Komisi X DPR RI RDPU aspirasi terkait guru dan tenaga kependidikan",
+      "tanggal": "2026-11-26",
+      "kategori_utama": "pendidikan",
+      "topik_dominan": {
+        "topik": 8,
+        "nama": "didik / masa / guru",
+        "bobot": 0.7109
+      }
+    },
+    {
+      "id_rapat": "R12",
+      "judul": "Komisi X DPR RI rapat kerja dengan Mendikdasmen",
+      "tanggal": "2026-11-25",
+      "kategori_utama": "pendidikan",
+      "topik_dominan": {
+        "topik": 8,
+        "nama": "didik / masa / guru",
+        "bobot": 0.496
+      }
+    },
+    {
+      "id_rapat": "R13",
+      "judul": "Komisi XI DPR RI rapat kerja dengan Menteri Keuangan",
+      "tanggal": "2026-12-08",
+      "kategori_utama": "anggaran",
+      "topik_dominan": {
+        "topik": 9,
+        "nama": "uang / bumn / lapor",
+        "bobot": 0.4743
+      }
+    },
+    {
+      "id_rapat": "R14",
+      "judul": "Komisi XII DPR RI rapat kerja dengan Menteri Lingkungan Hidup/Kepala BPLH",
+      "tanggal": "2026-04-06",
+      "kategori_utama": "lainnya",
+      "topik_dominan": {
+        "topik": 10,
+        "nama": "sampah / dumping / open",
+        "bobot": 0.5318
+      }
+    },
+    {
+      "id_rapat": "R15",
+      "judul": "Komisi IX DPR RI rapat kerja dengan Menteri Kesehatan RI (rapat lain)",
+      "tanggal": "2026-06-23",
+      "kategori_utama": "kesehatan",
+      "topik_dominan": {
+        "topik": 0,
+        "nama": "sehat / benar / vaksin",
+        "bobot": 0.5095
+      }
+    },
+    {
+      "id_rapat": "R16",
+      "judul": "Komisi XI DPR RI rapat kerja dengan Menteri Keuangan RI (rapat lain)",
+      "tanggal": "2025-09-30",
+      "kategori_utama": "anggaran",
+      "topik_dominan": {
+        "topik": 4,
+        "nama": "subsidi / kompensasi / energi",
+        "bobot": 0.5927
+      }
+    },
+    {
+      "id_rapat": "R17",
+      "judul": "RDP Pansus TRAP DPRD Bali atas Klarifikasi Masalah Tata Ruang dan Perizinan Jimbaran Hijau",
+      "tanggal": "2026-01-07",
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": {
+        "topik": 7,
+        "nama": "tanah / masyarakat / bang",
+        "bobot": 0.5539
+      }
+    },
+    {
+      "id_rapat": "R19",
+      "judul": "Pansus TRAP DPRD Bali Berikan Rekomendasi Tegas Buat Penyelamatan WBD Jatiluwih",
+      "tanggal": "2026-01-08",
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": {
+        "topik": 7,
+        "nama": "tanah / masyarakat / bang",
+        "bobot": 0.3383
+      }
+    }
+  ],
+  "tren_tahunan": [
+    {
+      "tahun": "2021",
+      "jumlah_rapat": 1,
+      "kategori_utama": {
+        "lainnya": 1
+      }
+    },
+    {
+      "tahun": "2025",
+      "jumlah_rapat": 1,
+      "kategori_utama": {
+        "anggaran": 1
+      }
+    },
+    {
+      "tahun": "2026",
+      "jumlah_rapat": 12,
+      "kategori_utama": {
+        "tata_ruang": 3,
+        "infrastruktur": 2,
+        "lainnya": 2,
+        "kesehatan": 2,
+        "pendidikan": 2,
+        "anggaran": 1
+      }
+    }
+  ],
+  "keyakinan": {
+    "ambang": 0.5,
+    "segmen_keyakinan_rendah": 51,
+    "persen": 12.4
+  },
+  "rekomendasi": [
+    {
+      "jenis": "topik_teratas",
+      "tingkat": "info",
+      "judul": "Topik paling sering dibahas: tanah / masyarakat / bang",
+      "pesan": "17,0% segmen membahas topik ini; dominan di rapat R02, R17, R19.",
+      "tautan": "/rapat?q=tanah"
+    },
+    {
+      "jenis": "isu_lintas_rapat",
+      "tingkat": "info",
+      "judul": "4 topik dibahas di lebih dari satu rapat",
+      "pesan": "tanah / masyarakat / bang (R02, R17, R19); sehat / benar / vaksin (R10, R15); didik / masa / guru (R11, R12); pariwisata / wisata / kembang (R07, R09).",
+      "tautan": null
+    },
+    {
+      "jenis": "kategori_terbanyak",
+      "tingkat": "info",
+      "judul": "Kategori terbanyak: anggaran",
+      "pesan": "20,0% segmen diprediksi anggaran (2 rapat).",
+      "tautan": "/rapat?kategori=anggaran"
+    }
+  ],
+  "dibuat_pada": "2026-12-22T10:15:00+08:00"
+}

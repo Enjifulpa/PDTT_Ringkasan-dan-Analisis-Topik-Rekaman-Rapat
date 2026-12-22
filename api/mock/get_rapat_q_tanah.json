@@ -1,0 +1,360 @@
+{
+  "q": "tanah",
+  "filter": {
+    "kategori": null,
+    "dari": null,
+    "sampai": null
+  },
+  "total": 7,
+  "halaman": 1,
+  "per_halaman": 10,
+  "hasil": [
+    {
+      "id_rapat": "R02",
+      "judul": "Komisi II DPR RI RDP & RDPU dengan Eselon I ATR/BPN terkait masalah bidang tanah",
+      "tanggal": "2026-05-19",
+      "instansi_unit": "Bali News Id",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": [
+        {
+          "topik": 7,
+          "nama": "tanah / masyarakat / bang",
+          "bobot": 0.6233
+        }
+      ],
+      "kata_kunci": [
+        "tanah masyarakat",
+        "anggota komisi",
+        "indonesia",
+        "ribuan",
+        "semua bermasalah"
+      ],
+      "ringkasan_singkat": [
+        "Dapat dipermalukan oleh bangsa sendiri Saya pertengah sendiri Pak",
+        "Sekembangnya dari sini Pak Saya tekankan kami mempertahankan tanah kebun yang terjadi",
+        "Mana itu saat kesembahfiatan Yang dibilang-bilang mendapati masyarakat"
+      ],
+      "skor_relevansi": 1.444,
+      "jumlah_segmen_cocok": 16,
+      "cuplikan": [
+        {
+          "id_segmen": "R02_0003",
+          "start": 153.8,
+          "waktu": "00:02:34",
+          "teks": "Pak Komisi Duk, Duk yang terhormat Saya ini hanya sebagian kecil Dari masyarakat Nusantara Indonesia ini Yang mengalami kolaps, chaos dengan Bang Tanah Hari ini teman-teman di Cianjur Sementara dikriminalisasi Teman-teman walesia di Sulawesi Selatan Sementara menghadapi persoalan yang sama Karena teman-teman mereka diklaim sepiak …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        },
+        {
+          "id_segmen": "R02_0007",
+          "start": 358.08,
+          "waktu": "00:05:58",
+          "teks": "Walaupun kami tidak pernah diakui oleh siapapun Di atas negeri ini bahwa kami Tidaklah etnis tupik-tupik dalam masyarakat adat Tetapi itu tidak akan pernah mengurangi semangat kami Izinkan pak Saya menyampaikan kepada Bapak sebagai komisi dua pimpinan Untuk Menicau langsung Lapangan, menicau langsung Kelapangan ini, …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        },
+        {
+          "id_segmen": "R02_0002",
+          "start": 101.69,
+          "waktu": "00:01:42",
+          "teks": "Tadi ada pernyataan Ada jual kupang tinggi lahan di atas ini Selama ini Pak, kami tunggu dari Pemdaposo Mana itu saat kesembahfiatan Yang dibilang-bilang mendapati masyarakat Mana? Betul itu Diatakan di hadapan masyarakat Siapa sebenarnya yang jadi Mafia tanah di atas tanah ini Tapi masyarakat …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R17",
+      "judul": "RDP Pansus TRAP DPRD Bali atas Klarifikasi Masalah Tata Ruang dan Perizinan Jimbaran Hijau",
+      "tanggal": "2026-01-07",
+      "instansi_unit": "MCI NEWS TV",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": [
+        {
+          "topik": 7,
+          "nama": "tanah / masyarakat / bang",
+          "bobot": 0.5539
+        }
+      ],
+      "kata_kunci": [
+        "tanah negara",
+        "macam aturan",
+        "izin izinnya",
+        "kemungkinan",
+        "berapa kali"
+      ],
+      "ringkasan_singkat": [
+        "Harusnya sudah didaftar disitu Pak Nah inilah yang menjadi kita",
+        "Nanti gali bersama Pak Ketua Kalau memang itu ada datanya",
+        "jadi pada saat saya mau ngurus perizinan tentunya kan penguasaan haknya udah dulu,"
+      ],
+      "skor_relevansi": 0.815,
+      "jumlah_segmen_cocok": 11,
+      "cuplikan": [
+        {
+          "id_segmen": "R17_0010",
+          "start": 458.48,
+          "waktu": "00:07:38",
+          "teks": "Jadi untuk Permasalahan ini Jadi saya anggap komplikatif Ruwet sekali Jadi belum ada titik temu Yang jelas Sehingga saya Menyelesaikan kasus ini Dengan lima klasifikasi Kasus ini, kalau saya memandang Baik paparan opak maupun yang disampaikan Kepala desa Yang pertama ini Tanah agar menjadi HBD …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        },
+        {
+          "id_segmen": "R17_0021",
+          "start": 945.09,
+          "waktu": "00:15:45",
+          "teks": "Kalau masalah, mereka pun kena masalah Kan seperti itu, jadi itu mungkin yang saya bisa tanggapin Kurang lebihnya Pak [NAMA], mungkin bisa disampaikan Kalau ada yang kurang Mungkin saya tanggapi langsung ya Satu lagi Pak, tadi tanah adat Segala macam ya, more or less tidak …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        },
+        {
+          "id_segmen": "R17_0017",
+          "start": 765.03,
+          "waktu": "00:12:45",
+          "teks": "Saya mau melakukan kegiatan pembangunan apapun Urus izin yang kamu mau bangun tanahnya siapa Kan seperti itu, saya setuju itu Jadi saya bisa sampaikan Pak Kalau dari sisi kami 180 tadi itu kami pembang Karena apa? Seluruh kawasan kami yang saya ajukan Tentunya jelas objek …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "tata_ruang"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R14",
+      "judul": "Komisi XII DPR RI rapat kerja dengan Menteri Lingkungan Hidup/Kepala BPLH",
+      "tanggal": "2026-04-06",
+      "instansi_unit": "DPR RI",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "lainnya",
+      "topik_dominan": [
+        {
+          "topik": 10,
+          "nama": "sampah / dumping / open",
+          "bobot": 0.5318
+        }
+      ],
+      "kata_kunci": [
+        "pengelolaan sampah",
+        "realisasi anggaran",
+        "lingkungan cukup",
+        "angka persen",
+        "dukungan komisi"
+      ],
+      "ringkasan_singkat": [
+        "Untuk itu rencana kegiatannya sebagaimana slide nomor 20, ini rincian yang ingin kita mintakan penggunaan kembali sebesar Rp789 miliar dari realisasi penerimaan kita yang melebihi target Rp1,4 triliun.",
+        "Selanjutnya pada sisi proses penguatan penguatan sampah izinkan kami pada slide ke 34 untuk menyampaikan yang sudah berkali-kali kita sampaikan",
+        "Bapak-Ibu sekalian meminijin pimpinan dan anggota Komisi 12 DPR RI bahwa atas dukungan dari Bapak sekalian data real pengelolaan sampah kita saat ini hari ini di angka 26 persen."
+      ],
+      "skor_relevansi": 0.103,
+      "jumlah_segmen_cocok": 3,
+      "cuplikan": [
+        {
+          "id_segmen": "R14_0009",
+          "start": 379.12,
+          "waktu": "00:06:19",
+          "teks": "Untuk itu keberadaan dana ini, ketersediaan dana ini sangatlah penting untuk menjaga meningkatkan kualitas hidup lingkungan di tanah air kita. Selanjutnya pada sisi penegakan hukum lingkungan hidup, izinkan saya menyampaikan kembali dasar-dasar penegakan hukum lingkungan hidup di slide nomor 24. Kemudian bagaimana alur flowchart dari …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "lainnya"
+        },
+        {
+          "id_segmen": "R14_0024",
+          "start": 962.04,
+          "waktu": "00:16:02",
+          "teks": "Kemudian untuk itu tentu banyak konsekuensi dan telah kita siapkan beberapa langkah pendekatan dari konsekuensi penutupan praktik open dumpingnya Kemudian pemetaan kondisi detail dari kegiatan yang ada di kabupaten kota, optimasi dan revitalasi Kemudian saat ini Kementerian Lingkungan Hidup sedang mendorong semua kabupaten kota menyelesaikan …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "lainnya"
+        },
+        {
+          "id_segmen": "R14_0027",
+          "start": 1109.23,
+          "waktu": "00:18:29",
+          "teks": "Kemudian pengelolaan sampah sebagaimana direncanakan, anggaran-anggaran sebagaimana berkenaan disermati di slide no. 43. Kemudian di slide 44 kita menceritakan tentang bahwa selain waste to energy Maka kapasitas pengelolaannya bisa dilakukan melalui refuse dry fuel Yaitu bahan bakar yang bisa digunakan sebagai pengganti batu bara Yang …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "lainnya"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R10",
+      "judul": "Komisi IX DPR RI rapat kerja dengan Menteri Kesehatan",
+      "tanggal": "2026-08-27",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "kesehatan",
+      "topik_dominan": [
+        {
+          "topik": 0,
+          "nama": "sehat / benar / vaksin",
+          "bobot": 0.6176
+        }
+      ],
+      "kata_kunci": [
+        "dibantu dpr",
+        "kesehatan sekarang",
+        "rumah sakit",
+        "kadang kadang",
+        "berikutnya berikutnya"
+      ],
+      "ringkasan_singkat": [
+        "Nah, selain rujukan ini, kalau selanjutnya, kita juga masuk ke tahap diutnya.",
+        "sehingga akhirnya kita dibantu dengan BNPB, ini dalam",
+        "Emergency Services ya, jadi Kita bantu, sekarang udah masuk semua"
+      ],
+      "skor_relevansi": 0.034,
+      "jumlah_segmen_cocok": 1,
+      "cuplikan": [
+        {
+          "id_segmen": "R10_0001",
+          "start": 28.34,
+          "waktu": "00:00:28",
+          "teks": "Dan memang yang paling banyak adalah trauma Bisa trauma kepala, trauma daga Banyak juga patah tangan Patah kaki, itu banyak sekali Karena ini gempa Jadi Kementerian Kesehatan sekarang Pusat krisisnya sudah memiliki Sistem prosedur yang baku Kalau gempanya Kalau bencana gempa bumi Kira-kira dokternya datang …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "kesehatan"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R12",
+      "judul": "Komisi X DPR RI rapat kerja dengan Mendikdasmen",
+      "tanggal": "2026-11-25",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "pendidikan",
+      "topik_dominan": [
+        {
+          "topik": 8,
+          "nama": "didik / masa / guru",
+          "bobot": 0.496
+        }
+      ],
+      "kata_kunci": [
+        "satuan pendidikan",
+        "pelajaran pilihan",
+        "peserta didik",
+        "diharapkan",
+        "lanjut administrasi"
+      ],
+      "ringkasan_singkat": [
+        "non-akademik, khususnya karakter. Kami memandang Kebijakan ini harus diarahkan untuk meningkatkan kualitas pembelajaran dan memastikan peserta didik mencapai kompetensi yang diharapkan, bukan sekedar menjadi sanksi akademik.",
+        "Karena itu penerapannya harus didukung dengan standar penilaian yang objektif, kesiapan para guru dan satuan pendidikan,",
+        "Kita akan membahas isu perundungan yang terjadi di lingkungan sekolah"
+      ],
+      "skor_relevansi": 0.033,
+      "jumlah_segmen_cocok": 1,
+      "cuplikan": [
+        {
+          "id_segmen": "R12_0003",
+          "start": 159.56,
+          "waktu": "00:02:40",
+          "teks": "teduh. Saya punya teman sarjana kubu tanan, Pak. [NAMA] dalam teorinya, dia, mohon maaf kalau salah nanti, 40 cm diameter, tinggi 4 meter, bentangan 4 meter, itu mampu menyerap oksigen dan dan kemudian penyerapan air dalam tanah ya nanti di luar forum ini dengan saya …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "lainnya"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R07",
+      "judul": "DPR bersama Menteri PU, Menhub dan Gubernur Bali bahas transportasi wisata Bali",
+      "tanggal": "2026-04-08",
+      "instansi_unit": "BeritaSatu",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "infrastruktur",
+      "topik_dominan": [
+        {
+          "topik": 6,
+          "nama": "pariwisata / wisata / kembang",
+          "bobot": 0.4367
+        }
+      ],
+      "kata_kunci": [
+        "provinsi bali",
+        "infrastrukturnya",
+        "pembangunan pelabuhan",
+        "makin wisatawan",
+        "direncanakan"
+      ],
+      "ringkasan_singkat": [
+        "Sudah ada RUPTL untuk pembangunan pembangkit listrik di Bali",
+        "Konektivitas Karangasem dan Buleleng Bagian daripada Jalan Lingkar Bali",
+        "di Bali itu akan bisa diatasi baik di"
+      ],
+      "skor_relevansi": 0.032,
+      "jumlah_segmen_cocok": 1,
+      "cuplikan": [
+        {
+          "id_segmen": "R07_0007",
+          "start": 243.76,
+          "waktu": "00:04:04",
+          "teks": "Operatornya adalah menggunakan teknologi dari Cina Yang diproses oleh Danantara Mudah-mudahan ini berjalan dengan lancar Dan kami juga sudah menerima Perwakilan Duta Besar Cina Untuk mendorong percepatan Pembangunan peserta PSL ini Lanjut, kemudian adalah Distribusi air bersih, ini yang sangat penting Karena Darah Badung dan …",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "lainnya"
+        }
+      ]
+    },
+    {
+      "id_rapat": "R16",
+      "judul": "Komisi XI DPR RI rapat kerja dengan Menteri Keuangan RI (rapat lain)",
+      "tanggal": "2025-09-30",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "anggaran",
+      "topik_dominan": [
+        {
+          "topik": 4,
+          "nama": "subsidi / kompensasi / energi",
+          "bobot": 0.5927
+        }
+      ],
+      "kata_kunci": [
+        "penghitungan subsidi",
+        "subsidi listrik",
+        "ekonomi nasional",
+        "menunjukkan peningkatan",
+        "tahun berikutnya"
+      ],
+      "ringkasan_singkat": [
+        "Kamu buang enggak? Enggak kan? Relatif tingginya belanja negara didorong oleh relatif tingginya realisasi subsidi dan kompensasi.",
+        "Selanjutnya, kita akan telah bagaimana subsidi dan kompensasi berkembang dalam beberapa tahun terakhir",
+        "Perlu saya sampaikan Pak, bahwa kita itu ada skema ketika subsidi yang berbasis kuota itu melewati kuota yang ada,"
+      ],
+      "skor_relevansi": 0.032,
+      "jumlah_segmen_cocok": 1,
+      "cuplikan": [
+        {
+          "id_segmen": "R16_0004",
+          "start": 177.94,
+          "waktu": "00:02:58",
+          "teks": "sehingga APBN menanggung Rp5.150 per liter atau sekitar 43 persen. Untuk LPG 3 kg, subsidi mencapai 70 persen dari harga keekonomian. Pola serupa terjadi pada listrik, solar, dan minyak tanah. Ini adalah bentuk keperbihakan fiskal yang akan terus dievaluasi agar lebih tepat sasaran dan berkeadilan.",
+          "kata_cocok": [
+            "tanah"
+          ],
+          "kategori": "anggaran"
+        }
+      ]
+    }
+  ]
+}

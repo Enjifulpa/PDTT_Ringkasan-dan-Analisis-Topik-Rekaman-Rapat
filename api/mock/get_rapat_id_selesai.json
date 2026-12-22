@@ -1,0 +1,202 @@
+{
+  "id_rapat": "R07",
+  "status": "selesai",
+  "judul": "DPR bersama Menteri PU, Menhub dan Gubernur Bali bahas transportasi wisata Bali",
+  "tanggal": "2026-04-08",
+  "instansi_unit": "BeritaSatu",
+  "sumber": {
+    "url": "https://www.youtube.com/watch?v=hQkI2kS5DBg",
+    "channel": "BeritaSatu",
+    "lisensi": "Lisensi Standar YouTube, digunakan untuk keperluan akademik"
+  },
+  "durasi_detik": 1200.0,
+  "kategori_utama": "infrastruktur",
+  "kategori_distribusi": [
+    {
+      "kategori": "infrastruktur",
+      "jumlah_segmen": 22,
+      "persen": 71.0
+    },
+    {
+      "kategori": "lainnya",
+      "jumlah_segmen": 8,
+      "persen": 25.8
+    },
+    {
+      "kategori": "anggaran",
+      "jumlah_segmen": 1,
+      "persen": 3.2
+    }
+  ],
+  "topik_dominan": [
+    {
+      "topik": 6,
+      "nama": "pariwisata / wisata / kembang",
+      "bobot": 0.4367
+    },
+    {
+      "topik": 7,
+      "nama": "tanah / masyarakat / bang",
+      "bobot": 0.1251
+    },
+    {
+      "topik": 10,
+      "nama": "sampah / dumping / open",
+      "bobot": 0.0955
+    }
+  ],
+  "kata_kunci": [
+    "provinsi bali",
+    "infrastrukturnya",
+    "pembangunan pelabuhan",
+    "makin wisatawan",
+    "direncanakan",
+    "dubai",
+    "badung pasar",
+    "nasional underpass",
+    "water taxi",
+    "menteri perhubungan"
+  ],
+  "ringkasan": [
+    {
+      "start": 310.3,
+      "end": 314.8,
+      "teks": "Sudah ada RUPTL untuk pembangunan pembangkit listrik di Bali",
+      "waktu": "00:05:10"
+    },
+    {
+      "start": 440.3,
+      "end": 444.3,
+      "teks": "Konektivitas Karangasem dan Buleleng Bagian daripada Jalan Lingkar Bali",
+      "waktu": "00:07:20"
+    },
+    {
+      "start": 510.5,
+      "end": 512.1,
+      "teks": "di Bali itu akan bisa diatasi baik di",
+      "waktu": "00:08:30"
+    },
+    {
+      "start": 588.6,
+      "end": 597.1,
+      "teks": "Mengapa kami mengusulkan ini? Karena transportasi dari Jawa ke Bali makin meningkat",
+      "waktu": "00:09:49"
+    },
+    {
+      "start": 822.7,
+      "end": 829.7,
+      "teks": "Macet pun, sampah pun muncul, air pun kurang, masih minat ke Bali",
+      "waktu": "00:13:43"
+    },
+    {
+      "start": 877.0,
+      "end": 885.5,
+      "teks": "Jadi karena itu kami didorong untuk mengatasi masalah lingkungan dan kemacetan di Provinsi Bali agar ekosistemnya bagus untuk investasi di Bali.",
+      "waktu": "00:14:37"
+    },
+    {
+      "start": 898.5,
+      "end": 910.7,
+      "teks": "Ini yang kami butuhkan betul, kalau ini tidak diatasi cepat, saya kira Bali akan kewalahan, akan makin tertinggal dengan negara-negara lain.",
+      "waktu": "00:14:58"
+    },
+    {
+      "start": 1009.8,
+      "end": 1014.2,
+      "teks": "menyampaikan bahan paparan terkait impasuktur di Bali. Terima kasih Pak Ketua",
+      "waktu": "00:16:50"
+    }
+  ],
+  "transkrip": "terendah di Indonesia. Lanjut, permasalahan dan tantangan yang kami hadapi adalah pariwisata ini selain memberi manfaat positif bagi perekonomian Bali, juga berdampak negatif terhadap alam manusia dan kebudayaan Bali. Yang pertama adalah alih fungsi lahan yang cukup tinggi, kemudian sampah meningkat, kerusakan ekosistem, kemudian ancaman keterjalanan air bersih dan kemacetan yang semakin tinggi. Kemudian juga kapasitas infrastruktur dan transportasi publik yang jauh dari memadai, kesempatan berusaha masyarakat lokal Bali semakin berkurang, praktik pembelian aset atau nomini di Bali semakin meningkat, …",
+  "jumlah_segmen": 31,
+  "segmen_perlu_dicek": 6,
+  "segmen": [
+    {
+      "id_segmen": "R07_0000",
+      "start": 0.0,
+      "end": 35.66,
+      "waktu": "00:00:00",
+      "teks": "terendah di Indonesia. Lanjut, permasalahan dan tantangan yang kami hadapi adalah pariwisata ini selain memberi manfaat positif bagi perekonomian Bali, juga berdampak negatif terhadap alam manusia dan kebudayaan Bali. Yang pertama adalah alih fungsi lahan yang cukup tinggi, kemudian sampah meningkat, kerusakan ekosistem, kemudian ancaman keterjalanan air bersih dan kemacetan yang semakin tinggi.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.5088,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0001",
+      "start": 36.52,
+      "end": 76.98,
+      "waktu": "00:00:37",
+      "teks": "Kemudian juga kapasitas infrastruktur dan transportasi publik yang jauh dari memadai, kesempatan berusaha masyarakat lokal Bali semakin berkurang, praktik pembelian aset atau nomini di Bali semakin meningkat, kasus narkoba, prostitusi juga meningkat, keamanan terganggu, munculnya komunitas orang asing yang eksklusif. Kemudian yang ketiga adalah penodaan tempat-tempat suci semakin meningkat serta rusaknya pakem dan keorisinalan budaya Bali. Dari sejumlah permasalahan ini, sebagian kami bisa atasi, ada beberapa hal yang tidak bisa kami atasi, yang terutama berkaitan dengan infrastruktur yang memerlukan dana cukup besar.",
+      "kategori": "infrastruktur",
+      "skor_keyakinan": 0.8034,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0002",
+      "start": 78.06,
+      "end": 111.17,
+      "waktu": "00:01:18",
+      "teks": "Lanjut, di antara permasalahan yang kami hadapi adalah sampah. Nah, mengenai sampah ini sekarang sudah bisa diatasi karena sudah ada operator yang ditugaskan oleh dana antara untuk mengelola sampah yang akan groundbreaking direncanakan akhir bulan Juni tahun 2026. Saat ini kami sedang bekerja keras mengatasi sampah dengan pengelolaan sampah berbasis sumber.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.6467,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0003",
+      "start": 111.17,
+      "end": 141.18,
+      "waktu": "00:01:51",
+      "teks": "Lanjut, macetan juga semakin tinggi di Bali, di sejumlah wilayah, terutama sekali di wilayah Kabupaten Badung dan Basar, Tabanan dan Gianyar. Karena merupakan daerah yang padat wisata. Lanjut, wisatawan asing nakal juga banyak, jadi ada yang enggak tahu tempat suci, duduk sembarangan.",
+      "kategori": "infrastruktur",
+      "skor_keyakinan": 0.8513,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0004",
+      "start": 141.72,
+      "end": 175.44,
+      "waktu": "00:02:22",
+      "teks": "Kemudian juga yang ada wisatawan yang uangnya enggak cukup, tinggal di Bali lebih lama sehingga akhirnya bermasalah. Jadi ada yang bekerja di Bali sementara, terus ada juga yang kriminal membobol ATM dan sebagainya. Terus, lanjut, prostitusi dan narkoba juga muncul di beberapa tempat, namun semua masalah ini sudah bisa diatasi oleh Polda.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.3732,
+      "perlu_dicek": true
+    },
+    {
+      "id_segmen": "R07_0005",
+      "start": 175.62,
+      "end": 216.62,
+      "waktu": "00:02:56",
+      "teks": "Jadi sudah dilakukan penegakan hukum. Lanjut, masalah keamanan juga terjadi Yang paling besar masalah keamanan kemarin muncul Ada pembunuhan dan ada pencurian, penculikan Nah semuanya sekarang sudah diproses hukum oleh jajaran Polda Bali Kami dapat koordinasi untuk melakukan tindakan tegas Di wilayah hukum Indonesia terutama di Provinsi Bali Lanjut, program prioritas yang kami usulkan Berkaitan dengan infrastruktur dan sarana-perasaran strategis yaitu adalah program pengelolaan sampah.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.6714,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0006",
+      "start": 217.24,
+      "end": 243.7,
+      "waktu": "00:03:37",
+      "teks": "Mengenai sampah ini kami sudah punya pola, ada pola diselesaikan di sumber, kami telah memiliki regulasi 30% sekarang sampah dikelola di sumbernya di rumah tangga dan di desa. Kemudian juga dikelola di tengah dengan memanfaatkan TPS 3R dan TPST dan pengelolaan sampah di hilir mengelola sampah menjadi energi listrik yang akan mulai berproses pada tahun 2026 ini. Mudah-mudahan tidak ada masalah.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.5978,
+      "perlu_dicek": false
+    },
+    {
+      "id_segmen": "R07_0007",
+      "start": 243.76,
+      "end": 287.02,
+      "waktu": "00:04:04",
+      "teks": "Operatornya adalah menggunakan teknologi dari Cina Yang diproses oleh Danantara Mudah-mudahan ini berjalan dengan lancar Dan kami juga sudah menerima Perwakilan Duta Besar Cina Untuk mendorong percepatan Pembangunan peserta PSL ini Lanjut, kemudian adalah Distribusi air bersih, ini yang sangat penting Karena Darah Badung dan Pasar Tabanan Gianyar itu darah wisata Memerlukan air yang bersih Sekarang banyak yang mengambil air bawah tanah, karena itu mengganggu ekosistem, maka ke depan kami berencana agar sumber air yang ada di wilayah Bali cukup, namun ada masalah distribusi.",
+      "kategori": "lainnya",
+      "skor_keyakinan": 0.3945,
+      "perlu_dicek": true
+    }
+  ],
+  "model": {
+    "whisper": "small",
+    "klasifikasi": "TF-IDF + MultinomialNB [lengkap]",
+    "topik": "NMF k=11",
+    "ringkasan": "textrank_embedding"
+  },
+  "dibuat_pada": "2026-12-22T10:15:00+08:00"
+}

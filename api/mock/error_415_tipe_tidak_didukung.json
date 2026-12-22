@@ -1,0 +1,17 @@
+{
+  "error": {
+    "status": 415,
+    "kode": "TIPE_TIDAK_DIDUKUNG",
+    "pesan": "Tipe berkas tidak didukung. Gunakan WAV, MP3, M4A, OGG, atau FLAC.",
+    "detail": {
+      "tipe": "video/mp4",
+      "diizinkan": [
+        "audio/wav",
+        "audio/mpeg",
+        "audio/mp4",
+        "audio/ogg",
+        "audio/flac"
+      ]
+    }
+  }
+}

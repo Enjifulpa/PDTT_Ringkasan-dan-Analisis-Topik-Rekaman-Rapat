@@ -1,0 +1,10 @@
+{
+  "error": {
+    "status": 404,
+    "kode": "RAPAT_TIDAK_DITEMUKAN",
+    "pesan": "Rapat dengan id tersebut tidak ada.",
+    "detail": {
+      "id_rapat": "U20261222-9999"
+    }
+  }
+}

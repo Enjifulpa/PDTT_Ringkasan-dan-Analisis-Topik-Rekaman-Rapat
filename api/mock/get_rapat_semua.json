@@ -1,0 +1,283 @@
+{
+  "q": null,
+  "filter": {
+    "kategori": null,
+    "dari": null,
+    "sampai": null
+  },
+  "total": 14,
+  "halaman": 1,
+  "per_halaman": 10,
+  "hasil": [
+    {
+      "id_rapat": "R13",
+      "judul": "Komisi XI DPR RI rapat kerja dengan Menteri Keuangan",
+      "tanggal": "2026-12-08",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "anggaran",
+      "topik_dominan": [
+        {
+          "topik": 9,
+          "nama": "uang / bumn / lapor",
+          "bobot": 0.4743
+        }
+      ],
+      "kata_kunci": [
+        "kerangka fiskal",
+        "pusat laporan",
+        "jangka menengah",
+        "milik negara",
+        "triliun rupiah"
+      ],
+      "ringkasan_singkat": [
+        "sementara danantara nanti akan fokus dalam pandangan kami mengoptimalkan aset serta investasi BUMN",
+        "itu nanti kami pakai sebagai ekuitas badan usaha milik negara di dalam laporan keuangan pemerintah pusat",
+        "Kami telah meminta kepada Danantara agar laporan keuangan Danantara tahun 2026 itu bisa diselesaikan bersamaan dengan laporan keuangan pemerintah pusat unaudited yang kita serahkan kepada BPK biasa saja di bulan Maret."
+      ]
+    },
+    {
+      "id_rapat": "R11",
+      "judul": "Komisi X DPR RI RDPU aspirasi terkait guru dan tenaga kependidikan",
+      "tanggal": "2026-11-26",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "pendidikan",
+      "topik_dominan": [
+        {
+          "topik": 8,
+          "nama": "didik / masa / guru",
+          "bobot": 0.7109
+        }
+      ],
+      "kata_kunci": [
+        "wakil rakyat",
+        "menjadi pns",
+        "mengusulkan pemerintah",
+        "tenaga pendidik",
+        "menyingkat waktu"
+      ],
+      "ringkasan_singkat": [
+        "Untuk bisa menyampaikan aspirasi kepada para wakil rakyat",
+        "Kementerian Pendidikan Dasar dan Menengah perwakilan Kementerian PAN-RB",
+        "tetapi lebih mengutamakan yang pertama masa kerja dan lama pengabdian"
+      ]
+    },
+    {
+      "id_rapat": "R12",
+      "judul": "Komisi X DPR RI rapat kerja dengan Mendikdasmen",
+      "tanggal": "2026-11-25",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "pendidikan",
+      "topik_dominan": [
+        {
+          "topik": 8,
+          "nama": "didik / masa / guru",
+          "bobot": 0.496
+        }
+      ],
+      "kata_kunci": [
+        "satuan pendidikan",
+        "pelajaran pilihan",
+        "peserta didik",
+        "diharapkan",
+        "lanjut administrasi"
+      ],
+      "ringkasan_singkat": [
+        "non-akademik, khususnya karakter. Kami memandang Kebijakan ini harus diarahkan untuk meningkatkan kualitas pembelajaran dan memastikan peserta didik mencapai kompetensi yang diharapkan, bukan sekedar menjadi sanksi akademik.",
+        "Karena itu penerapannya harus didukung dengan standar penilaian yang objektif, kesiapan para guru dan satuan pendidikan,",
+        "Kita akan membahas isu perundungan yang terjadi di lingkungan sekolah"
+      ]
+    },
+    {
+      "id_rapat": "R10",
+      "judul": "Komisi IX DPR RI rapat kerja dengan Menteri Kesehatan",
+      "tanggal": "2026-08-27",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "kesehatan",
+      "topik_dominan": [
+        {
+          "topik": 0,
+          "nama": "sehat / benar / vaksin",
+          "bobot": 0.6176
+        }
+      ],
+      "kata_kunci": [
+        "dibantu dpr",
+        "kesehatan sekarang",
+        "rumah sakit",
+        "kadang kadang",
+        "berikutnya berikutnya"
+      ],
+      "ringkasan_singkat": [
+        "Nah, selain rujukan ini, kalau selanjutnya, kita juga masuk ke tahap diutnya.",
+        "sehingga akhirnya kita dibantu dengan BNPB, ini dalam",
+        "Emergency Services ya, jadi Kita bantu, sekarang udah masuk semua"
+      ]
+    },
+    {
+      "id_rapat": "R08",
+      "judul": "Komisi V DPR RI RDP Panja SPM jalan tol dengan Dirjen Bina Marga dan BPJT",
+      "tanggal": "2026-07-09",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "infrastruktur",
+      "topik_dominan": [
+        {
+          "topik": 2,
+          "nama": "tol / jalan / spm",
+          "bobot": 0.5131
+        }
+      ],
+      "kata_kunci": [
+        "komisi dpr",
+        "kualitas jalan",
+        "tol menjadi",
+        "evaluasi penyesuaian",
+        "pt transjawa"
+      ],
+      "ringkasan_singkat": [
+        "Berikutnya, izinkan kami menyampaikan beberapa hal terkait standar pelayanan minimal jalan tol dalam rapat dengan pendapat Komisi 5 DPR hari ini",
+        "Yang kedua, isu-isu permasalahan terkait SPM jalan tol",
+        "Keempat, penguatan pemantauan, evaluasi, dan pengawasan SPM jalan tol."
+      ]
+    },
+    {
+      "id_rapat": "R15",
+      "judul": "Komisi IX DPR RI rapat kerja dengan Menteri Kesehatan RI (rapat lain)",
+      "tanggal": "2026-06-23",
+      "instansi_unit": "TVR PARLEMEN",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "kesehatan",
+      "topik_dominan": [
+        {
+          "topik": 0,
+          "nama": "sehat / benar / vaksin",
+          "bobot": 0.5095
+        }
+      ],
+      "kata_kunci": [
+        "distribusi vaksin",
+        "imunisasi anak",
+        "dinas kesehatan",
+        "beberapa provinsi",
+        "kadang kadang"
+      ],
+      "ringkasan_singkat": [
+        "semuanya Untuk itu juga kita melakukan program vaksinasi tambahan",
+        "sudah tergigit kuratif. Ada cara tata laksananya, tapi yang lebih baik adalah",
+        "ini kan masalahnya gak mahal ya mungkin uang vaksinnya"
+      ]
+    },
+    {
+      "id_rapat": "R02",
+      "judul": "Komisi II DPR RI RDP & RDPU dengan Eselon I ATR/BPN terkait masalah bidang tanah",
+      "tanggal": "2026-05-19",
+      "instansi_unit": "Bali News Id",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "tata_ruang",
+      "topik_dominan": [
+        {
+          "topik": 7,
+          "nama": "tanah / masyarakat / bang",
+          "bobot": 0.6233
+        }
+      ],
+      "kata_kunci": [
+        "tanah masyarakat",
+        "anggota komisi",
+        "indonesia",
+        "ribuan",
+        "semua bermasalah"
+      ],
+      "ringkasan_singkat": [
+        "Dapat dipermalukan oleh bangsa sendiri Saya pertengah sendiri Pak",
+        "Sekembangnya dari sini Pak Saya tekankan kami mempertahankan tanah kebun yang terjadi",
+        "Mana itu saat kesembahfiatan Yang dibilang-bilang mendapati masyarakat"
+      ]
+    },
+    {
+      "id_rapat": "R07",
+      "judul": "DPR bersama Menteri PU, Menhub dan Gubernur Bali bahas transportasi wisata Bali",
+      "tanggal": "2026-04-08",
+      "instansi_unit": "BeritaSatu",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "infrastruktur",
+      "topik_dominan": [
+        {
+          "topik": 6,
+          "nama": "pariwisata / wisata / kembang",
+          "bobot": 0.4367
+        }
+      ],
+      "kata_kunci": [
+        "provinsi bali",
+        "infrastrukturnya",
+        "pembangunan pelabuhan",
+        "makin wisatawan",
+        "direncanakan"
+      ],
+      "ringkasan_singkat": [
+        "Sudah ada RUPTL untuk pembangunan pembangkit listrik di Bali",
+        "Konektivitas Karangasem dan Buleleng Bagian daripada Jalan Lingkar Bali",
+        "di Bali itu akan bisa diatasi baik di"
+      ]
+    },
+    {
+      "id_rapat": "R14",
+      "judul": "Komisi XII DPR RI rapat kerja dengan Menteri Lingkungan Hidup/Kepala BPLH",
+      "tanggal": "2026-04-06",
+      "instansi_unit": "DPR RI",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "lainnya",
+      "topik_dominan": [
+        {
+          "topik": 10,
+          "nama": "sampah / dumping / open",
+          "bobot": 0.5318
+        }
+      ],
+      "kata_kunci": [
+        "pengelolaan sampah",
+        "realisasi anggaran",
+        "lingkungan cukup",
+        "angka persen",
+        "dukungan komisi"
+      ],
+      "ringkasan_singkat": [
+        "Untuk itu rencana kegiatannya sebagaimana slide nomor 20, ini rincian yang ingin kita mintakan penggunaan kembali sebesar Rp789 miliar dari realisasi penerimaan kita yang melebihi target Rp1,4 triliun.",
+        "Selanjutnya pada sisi proses penguatan penguatan sampah izinkan kami pada slide ke 34 untuk menyampaikan yang sudah berkali-kali kita sampaikan",
+        "Bapak-Ibu sekalian meminijin pimpinan dan anggota Komisi 12 DPR RI bahwa atas dukungan dari Bapak sekalian data real pengelolaan sampah kita saat ini hari ini di angka 26 persen."
+      ]
+    },
+    {
+      "id_rapat": "R09",
+      "judul": "Komisi VII DPR RI rapat kerja dengan Menteri Pariwisata",
+      "tanggal": "2026-04-01",
+      "instansi_unit": "DPR RI",
+      "durasi_detik": 1200.0,
+      "kategori_utama": "lainnya",
+      "topik_dominan": [
+        {
+          "topik": 6,
+          "nama": "pariwisata / wisata / kembang",
+          "bobot": 0.6799
+        }
+      ],
+      "kata_kunci": [
+        "pengembangan pariwisata",
+        "difokuskan pengembangan",
+        "pengelolaan kawasan",
+        "program pendukung",
+        "by indonesia"
+      ],
+      "ringkasan_singkat": [
+        "Peningkatan keselamatan berwisata, kedua desa wisata, kemudian program pariwisata berkualitas",
+        "Hal ini menjadi langkah penting dalam membuka akses kerjasama, investasi, promosi destinasi,",
+        "dan memberikan kontribusi nyata bagi kepenguatan SDM serta hubungan kelembagaan di sektor pariwisata."
+      ]
+    }
+  ]
+}

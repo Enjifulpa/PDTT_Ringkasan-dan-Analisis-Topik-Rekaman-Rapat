@@ -1,0 +1,12 @@
+{
+  "error": {
+    "status": 422,
+    "kode": "VALIDASI_GAGAL",
+    "pesan": "Isian tidak valid.",
+    "detail": {
+      "field": "tanggal",
+      "nilai": "22-12-2026",
+      "format": "YYYY-MM-DD"
+    }
+  }
+}
