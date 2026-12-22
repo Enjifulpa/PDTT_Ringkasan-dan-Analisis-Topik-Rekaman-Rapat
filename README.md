@@ -301,7 +301,7 @@ ke `teks_bersih`, jadi "tanahnya" juga menemukan "tanah".
 | `db.py` | koneksi (`MONGODB_URI` dari `.env`), validator skema, index |
 | `impor_mongo.py` | impor `outputs/mongo_export/*.json` |
 | `agregasi.py` | pipeline agregasi dashboard (`GET /statistik/topik`), pencarian (`GET /rapat`), detail dan status rapat |
-| `main.py` | aplikasi FastAPI: 4 endpoint, CORS, log satu baris per permintaan |
+| `main.py` | aplikasi FastAPI: 4 endpoint, CORS (dari `.env`), folder `web/` di `/app`, log satu baris per permintaan |
 | `validasi.py` | middleware batas ukuran unggahan, cek tipe berkas (ekstensi, MIME, header, ffprobe), durasi ≤ 30 menit, isian form |
 | `pekerja.py` | antrean pemrosesan di latar belakang (satu rapat per waktu), status dan tahap disimpan di MongoDB |
 | `galat.py` | bentuk galat seragam `{"error": {status, kode, pesan, detail}}` |
@@ -319,6 +319,18 @@ python -m uvicorn api.main:app --port 8000 --no-access-log
 ```
 
 Buka `http://localhost:8000/docs` untuk mencoba endpoint dari browser. Kontrak lengkap: `docs/kontrak_api.md`.
+
+**Pengaturan di `.env`** (contoh lengkap di `.env.example`; ubah lalu jalankan ulang server):
+
+| Variabel | Bawaan | Isi |
+|---|---|---|
+| `MONGODB_URI` | `mongodb://localhost:27017/notulen` | alamat dan nama database |
+| `CORS_ORIGIN_REGEX` | `https?://(localhost\|127\.0\.0\.1)(:\d+)?` | origin yang boleh memanggil API dari browser: localhost/127.0.0.1 di port mana pun, jadi server pengembangan web (mis. `http://localhost:5173`) bisa langsung memanggil API. Kosongkan untuk mematikan CORS |
+| `WEB_DIR` | `web` | folder web yang disajikan di `http://localhost:8000/app/` kalau foldernya ada (`index.html` jadi halaman awal). Kosongkan untuk mematikan |
+
+**Demo dengan satu server:** taruh hasil build web (HTML/JS/CSS) di folder `web/`, jalankan perintah uvicorn di atas,
+lalu buka `http://localhost:8000/app/`. Karena web dan API ada di alamat yang sama, web cukup memanggil path relatif
+(`/rapat`, `/statistik/topik`) tanpa CORS.
 
 | Endpoint | Isi |
 |---|---|

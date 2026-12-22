@@ -293,3 +293,57 @@ def test_log_satu_baris_per_permintaan(client):
     client.get("/rapat/R02")
     baris = (FOLDER_LOG / "api.log").read_text(encoding="utf-8").strip().splitlines()
     assert "GET /rapat/R02 200" in baris[-1]
+
+
+# ---------------------------------------------------------------- CORS & folder web
+def preflight(c, origin: str, path: str = "/rapat", metode: str = "POST"):
+    return c.options(path, headers={"Origin": origin, "Access-Control-Request-Method": metode})
+
+
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:8080",
+                                    "http://localhost", "https://localhost:8443"])
+def test_cors_izinkan_localhost_port_mana_pun(client, origin):
+    r = preflight(client, origin)
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == origin
+    r = client.get("/rapat/R02", headers={"Origin": origin})
+    assert r.headers["access-control-allow-origin"] == origin
+    assert "location" in r.headers["access-control-expose-headers"].lower()   # web bisa membaca Location dari 202
+
+
+@pytest.mark.parametrize("origin", ["https://contoh.com", "http://localhost.contoh.com", "http://192.168.1.5:5173",
+                                    "http://evil-localhost:5173"])
+def test_cors_tolak_origin_lain(client, origin):
+    assert preflight(client, origin).status_code == 400
+    assert "access-control-allow-origin" not in client.get("/rapat/R02", headers={"Origin": origin}).headers
+
+
+def test_cors_diatur_dari_env(client, monkeypatch):
+    monkeypatch.setenv("CORS_ORIGIN_REGEX", r"https?://web\.lokal(:\d+)?")
+    c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu))
+    assert preflight(c, "http://web.lokal:5173").headers["access-control-allow-origin"] == "http://web.lokal:5173"
+    assert preflight(c, "http://localhost:5173").status_code == 400
+
+
+def test_cors_mati_kalau_kosong(client, monkeypatch):
+    monkeypatch.setenv("CORS_ORIGIN_REGEX", "")
+    c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu))
+    assert "access-control-allow-origin" not in c.get("/rapat/R02", headers={"Origin": "http://localhost:5173"}).headers
+
+
+def test_web_statis_di_app(client, tmp_path):
+    (tmp_path / "index.html").write_text("<h1>Notulen</h1>", encoding="utf-8")
+    (tmp_path / "app.js").write_text("console.log(1)", encoding="utf-8")
+    c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu, web_dir=tmp_path))
+    r = c.get("/app/")
+    assert r.status_code == 200 and "Notulen" in r.text and r.headers["content-type"].startswith("text/html")
+    assert c.get("/app").status_code == 200                                    # dialihkan ke /app/
+    assert "javascript" in c.get("/app/app.js").headers["content-type"]
+    assert c.get("/").json()["web"] == "/app/"
+    assert c.get("/rapat/R02").json()["id_rapat"] == "R02"                      # endpoint API tetap jalan
+    galat(c.get("/app/tidak-ada.html"), 404, "TIDAK_DITEMUKAN")
+
+
+def test_tanpa_folder_web(client, tmp_path):
+    c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu, web_dir=tmp_path / "tidak-ada"))
+    galat(c.get("/app/"), 404, "TIDAK_DITEMUKAN")
+    assert c.get("/").json()["web"] is None

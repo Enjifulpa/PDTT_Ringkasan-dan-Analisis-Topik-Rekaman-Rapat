@@ -3,11 +3,15 @@
 Jalankan dari folder proyek (MongoDB harus menyala: scripts\\mongo-nyala):
   python -m uvicorn api.main:app --port 8000
 Dokumentasi interaktif: http://localhost:8000/docs
+Kalau folder web/ ada, isinya disajikan di http://localhost:8000/app (satu server untuk demo).
+
+Pengaturan dari .env (lihat .env.example): MONGODB_URI, CORS_ORIGIN_REGEX, WEB_DIR.
 """
 from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -18,6 +22,8 @@ from fastapi import FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
 
 from api import agregasi, validasi
 from api.db import ROOT, get_db
@@ -42,6 +48,19 @@ def siapkan_log() -> None:
     log.propagate = False
 
 
+# ---------------------------------------------------------------- pengaturan dari .env
+CORS_BAWAAN = r"https?://(localhost|127\.0\.0\.1)(:\d+)?"     # localhost / 127.0.0.1, port mana pun
+WEB_BAWAAN = "web"
+
+
+def pengaturan() -> dict:
+    """CORS_ORIGIN_REGEX: pola origin yang boleh memanggil API dari browser (kosong = CORS mati).
+    WEB_DIR: folder web yang disajikan di /app (relatif ke folder proyek; kosong = tidak disajikan)."""
+    load_dotenv(ROOT / ".env")
+    return {"cors_origin_regex": os.environ.get("CORS_ORIGIN_REGEX", CORS_BAWAAN),
+            "web_dir": os.environ.get("WEB_DIR", WEB_BAWAAN)}
+
+
 def _config() -> dict:
     cfg = ROOT / "models" / "pipeline_config.json"
     return json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
@@ -59,9 +78,15 @@ def cek_kategori(nilai: str | None) -> str | None:
     return nilai
 
 
-def buat_app(get_db_fn=get_db, buat_pipeline=None) -> FastAPI:
-    """get_db_fn & buat_pipeline bisa diganti saat pengujian (database uji, pipeline palsu)."""
+def buat_app(get_db_fn=get_db, buat_pipeline=None, cors_origin_regex: str | None = None,
+             web_dir: str | Path | None = None) -> FastAPI:
+    """get_db_fn & buat_pipeline bisa diganti saat pengujian (database uji, pipeline palsu).
+    cors_origin_regex & web_dir: None = ambil dari .env (pengaturan())."""
     siapkan_log()
+    atur = pengaturan()
+    cors_origin_regex = atur["cors_origin_regex"] if cors_origin_regex is None else cors_origin_regex
+    web_dir = atur["web_dir"] if web_dir is None else web_dir
+    folder_web = (ROOT / web_dir) if web_dir else None
     pekerja = Pekerja(get_db_fn, buat_pipeline)
 
     @asynccontextmanager
@@ -96,8 +121,11 @@ def buat_app(get_db_fn=get_db, buat_pipeline=None) -> FastAPI:
                      f" {int(ukuran) / 1e6:.1f}MB" if ukuran and ukuran.isdigit() and int(ukuran) > 100_000 else "")
 
     app.add_middleware(validasi.BatasUnggahMiddleware, path="/rapat")
-    app.add_middleware(CORSMiddleware, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
-                       allow_methods=["*"], allow_headers=["*"])
+    if cors_origin_regex:
+        # Location dibuka supaya web bisa membaca tautan status dari respons 202 POST /rapat
+        app.add_middleware(CORSMiddleware, allow_origin_regex=cors_origin_regex, allow_methods=["*"],
+                           allow_headers=["*"], expose_headers=["Location"])
+    app.state.cors_origin_regex = cors_origin_regex or None
 
     def db():
         return get_db_fn()
@@ -168,9 +196,15 @@ def buat_app(get_db_fn=get_db, buat_pipeline=None) -> FastAPI:
                                         sampai=validasi.cek_tanggal("sampai", sampai),
                                         kategori=cek_kategori(kategori))
 
+    ada_web = folder_web is not None and folder_web.is_dir()
+    if ada_web:
+        # html=True: /app/ menyajikan index.html; dipasang terakhir supaya tidak menutupi endpoint API
+        app.mount("/app", StaticFiles(directory=folder_web, html=True), name="web")
+        log.info("folder web %s disajikan di /app", folder_web)
+
     @app.get("/", include_in_schema=False)
     def akar():
-        return {"nama": app.title, "versi": app.version, "dokumentasi": "/docs",
+        return {"nama": app.title, "versi": app.version, "dokumentasi": "/docs", "web": "/app/" if ada_web else None,
                 "endpoint": ["POST /rapat", "GET /rapat", "GET /rapat/{id_rapat}", "GET /statistik/topik"]}
 
     return app

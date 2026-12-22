@@ -9,7 +9,11 @@ Dokumen ini untuk anggota yang membuat web. Bentuk JSON di sini mengikat: web bo
 - **Data pribadi:** semua teks sudah dianonimkan. Nama orang = `[NAMA]`, nomor HP = `[NOHP]`, NIK = `[NIK]`,
   email = `[EMAIL]`. Web cukup menampilkan apa adanya.
 - **Dokumentasi interaktif** (setelah API jalan): `http://localhost:8000/docs`.
-- **CORS:** API mengizinkan `http://localhost:*` selama pengembangan.
+- **CORS:** API mengizinkan origin `localhost` dan `127.0.0.1` di port mana pun (http/https), jadi server
+  pengembangan web bisa langsung memanggil API. Header `Location` (respons `202`) bisa dibaca dari JavaScript. Polanya
+  diatur di `.env` (`CORS_ORIGIN_REGEX`).
+- **Satu server untuk demo:** isi folder `web/` disajikan API di `http://localhost:8000/app/`. Dari situ web cukup
+  memanggil path relatif (`/rapat`, `/statistik/topik`).
 
 | Metode | Path | Kegunaan |
 |---|---|---|
