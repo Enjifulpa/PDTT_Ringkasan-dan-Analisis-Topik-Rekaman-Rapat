@@ -47,8 +47,49 @@ Setiap bagian notebook yang datanya belum ada akan **dilewati dengan pesan**, bu
 
 Dari terminal: `jupyter nbconvert --to notebook --execute --inplace notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb`
 
-**Colab:** unggah seluruh folder proyek (tanpa `.venv`) ke Google Drive, sesuaikan `ROOT_COLAB` di sel kedua
-notebook, lalu *Run All*. Notebook hanya memasang paket yang belum ada di Colab, tanpa pin versi.
+Untuk Google Colab, lihat [Menjalankan di Google Colab](#menjalankan-di-google-colab).
+
+## Menjalankan di Google Colab
+
+Di Colab notebook berjalan **tanpa audio dan tanpa nama asli**, dengan bahan dari folder `outputs/untuk_drive/`.
+Cukup *Run all*, tanpa perlu mengubah apa pun selain lokasi folder.
+
+| Bagian | Di Colab |
+|---|---|
+| B–D (audio, Whisper, WER, cek mutu) | **tidak dihitung ulang**: tabel dan grafik tersimpan ditampilkan dengan tanda `[HASIL TERSIMPAN]` |
+| E (anonimisasi) | memuat `data/processed/transkrip_anonim/*.json` (sudah dianonimkan di laptop) |
+| F–L (preprocessing, fitur, model, ringkasan, topik, ekspor) | dihitung ulang seperti di laptop |
+
+**1. Siapkan bahan (di laptop).** Jalankan notebook lokal sekali (*Run All*) supaya transkrip teranonim dan
+tabel hasil terbaru, lalu:
+
+```powershell
+python scripts/siapkan_untuk_drive.py
+```
+
+Skrip menyusun `outputs/untuk_drive/PDTT_Kasus7/`, lalu memindai semua berkasnya dari nama di
+`daftar_nama.txt`. Unggah hanya kalau hasilnya `"temuan": {}` dan `"berkas_terlarang": []`. Isinya: `src/`,
+`requirements.txt`, notebook tanpa output, `data/raw/{sources,metadata}.csv`, `data/processed/` (transkrip
+teranonim, `segmen.csv`, cache embedding), `data/labels/label_segmen.csv`, template `ringkasan_<id>.txt`,
+`models/`, serta tabel/gambar Bagian B–E. Yang tidak ikut: audio, transkrip Whisper mentah, transkrip referensi
+WER, `daftar_nama.txt`, `kandidat_nama.txt`, draf, dan `.env`. Folder ini tidak di-commit.
+
+**2. Unggah ke Google Drive.** Buka drive.google.com → *My Drive* → seret folder `PDTT_Kasus7` (dari
+`outputs/untuk_drive/`) ke sana, sehingga terbentuk `My Drive/PDTT_Kasus7/src`, `.../notebooks`, dan seterusnya.
+Bagikan folder hanya ke anggota kelompok, bukan "siapa saja yang punya link".
+
+**3. Buka dan jalankan.** Di Drive, klik kanan `PDTT_Kasus7/notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb` →
+*Open with* → *Google Colaboratory*.
+- Kalau folder diletakkan di tempat lain, ubah `PROJECT_ROOT` di sel kode pertama
+  (bawaan `"/content/drive/MyDrive/PDTT_Kasus7"`).
+- *Runtime* → *Run all* → izinkan akses Google Drive saat diminta. Runtime CPU sudah cukup.
+- Sel deteksi lingkungan memasang paket yang belum ada di Colab, tanpa pin versi. Paket audio (faster-whisper
+  dll.) tidak dipasang, kecuali `PASANG_PAKET_AUDIO = True`.
+- Jalan pertama juga mengunduh model embedding dan memakan waktu lebih lama.
+
+Hasil (tabel, grafik, notulen, `outputs/mongo/`, `models/`) ditulis ke folder Drive yang sama. Mengubah lalu
+menyimpan model di Colab tidak memengaruhi laptop; salin balik secara manual kalau memang dibutuhkan. Kalau
+data di laptop berubah (label, transkrip, ringkasan manual), jalankan ulang langkah 1 dan unggah ulang.
 
 ## Data yang diisi manual
 
@@ -188,12 +229,12 @@ metadata lama tidak tercampur.
 | `data/transcripts/` | hasil Whisper (.json per rekaman, segmen bertimestamp) | tidak (memuat nama asli) |
 | `data/reference/` | transkrip & ringkasan manual, daftar nama | tidak (memuat nama asli) |
 | `data/labels/` | label kategori segmen | tidak (dibagikan lewat folder data) |
-| `data/processed/` | dataset teks bersih + cache embedding | tidak |
+| `data/processed/` | dataset teks bersih, transkrip teranonim (`transkrip_anonim/`, bahan Colab), cache embedding | tidak |
 | `src/` | modul Python (dipakai ulang API di tahap M3) | ya |
 | `models/` | model & `pipeline_config.json` | tidak (besar) |
 | `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
 | `api/` | aplikasi tahap M3: FastAPI, MongoDB (impor, index, agregasi), uji, contoh JSON untuk tim web (`api/mock/`) | ya |
-| `scripts/` | perintah singkat menyalakan/mematikan MongoDB | ya |
+| `scripts/` | perintah singkat menyalakan/mematikan MongoDB, penyusun bahan Colab (`siapkan_untuk_drive.py`) | ya |
 | `docs/` | kontrak API untuk tim web | ya |
 
 ## Cara berkontribusi
