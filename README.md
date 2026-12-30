@@ -251,6 +251,7 @@ metadata lama tidak tercampur.
 | `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
 | `api/` | aplikasi tahap M3: FastAPI, MongoDB (impor, index, agregasi), uji, contoh JSON untuk tim web (`api/mock/`) | ya |
 | `scripts/` | perintah singkat menyalakan/mematikan MongoDB, penyusun bahan Colab (`siapkan_untuk_drive.py`) | ya |
+| `web/` | halaman web (HTML/CSS/JS biasa) yang disajikan API di `/app/`; Chart.js disimpan lokal di `web/vendor/` | ya |
 | `docs/` | kontrak API untuk tim web | ya |
 
 ## Cara berkontribusi
@@ -385,8 +386,8 @@ Buka `http://localhost:8000/docs` untuk mencoba endpoint dari browser. Kontrak l
 | `CORS_ORIGIN_REGEX` | `https?://(localhost\|127\.0\.0\.1)(:\d+)?` | origin yang boleh memanggil API dari browser: localhost/127.0.0.1 di port mana pun, jadi server pengembangan web (mis. `http://localhost:5173`) bisa langsung memanggil API. Kosongkan untuk mematikan CORS |
 | `WEB_DIR` | `web` | folder web yang disajikan di `http://localhost:8000/app/` kalau foldernya ada (`index.html` jadi halaman awal). Kosongkan untuk mematikan |
 
-**Demo dengan satu server:** taruh hasil build web (HTML/JS/CSS) di folder `web/`, jalankan perintah uvicorn di atas,
-lalu buka `http://localhost:8000/app/`. Karena web dan API ada di alamat yang sama, web cukup memanggil path relatif
+**Demo dengan satu server:** folder `web/` (lihat [Menjalankan halaman web](#menjalankan-halaman-web)) disajikan
+API; jalankan perintah uvicorn di atas lalu buka `http://localhost:8000/app/`. Karena web dan API ada di alamat yang sama, web cukup memanggil path relatif
 (`/rapat`, `/statistik/topik`) tanpa CORS.
 
 | Endpoint | Isi |
@@ -415,3 +416,26 @@ Klip demo (`data/demo/`, tidak di-commit) diambil dari audio varian b rapat R11,
 pendidikan). Membuatnya ulang:
 `ffmpeg -ss 213.3 -t 155 -i data/interim/audio_prep/b/R11.wav -c:a pcm_s16le data/demo/demo_R11_pendidikan.wav`.
 `uji_alur.py` menghapus rapat uji dari database setelah selesai (`--simpan` untuk menyimpannya).
+
+## Menjalankan halaman web
+
+Halaman web ada di folder `web/`: HTML, CSS, dan JavaScript biasa tanpa framework dan tanpa langkah build.
+Chart.js 4.6.4 disimpan lokal di `web/vendor/` (lisensi MIT), jadi demo tetap jalan tanpa internet.
+
+1. Nyalakan MongoDB: `scripts\mongo-nyala` (sekali per sesi laptop).
+2. Dari folder proyek, dengan venv aktif: `python -m uvicorn api.main:app --port 8000`.
+3. Buka **`http://localhost:8000/app/`**.
+
+| Halaman | Isi |
+|---|---|
+| `index.html` (Unggah) | pilih/seret audio + judul, tanggal, instansi → `POST /rapat` → progres dan nama tahap (cek tiap 2 detik) → kategori utama, topik dominan, kata kunci, draf notulen bertimestamp, transkrip per segmen (bisa dilipat; segmen `perlu_dicek` diberi tanda ⚠). Galat tampil dari `error.pesan`. Memuat ulang halaman tetap melanjutkan pemantauan (`?id=`). |
+| `arsip.html` (Arsip & Pencarian) | kotak cari + filter kategori → `GET /rapat?q=` → daftar rapat dengan cuplikan, kata yang cocok disorot. Klik judul atau waktu cuplikan untuk membuka detail. |
+| `rapat.html?id=…` | detail satu rapat (tampilan sama dengan hasil unggah); `#<id_segmen>` langsung membuka segmen itu. |
+| `dashboard.html` (Dashboard) | kartu angka, **kotak rekomendasi**, grafik segmen per kategori, tren rapat per tahun, topik paling sering dibahas, kata kunci teratas, dan tabel topik dominan per rapat. Filter tanggal/kategori. Setiap grafik punya "Lihat tabel". |
+
+Kalau halaman dibuka dari server lain (mis. Live Server di port 5500), JavaScript otomatis memanggil API di
+`http://localhost:8000` (CORS sudah mengizinkan localhost). Untuk demo, klip `data/demo/demo_R11_pendidikan.wav`
+(2,5 menit, tidak di-commit) selesai diproses dalam ±70 detik pada unggahan pertama (termasuk memuat model) dan ±30
+detik pada unggahan berikutnya. Rapat yang diunggah saat demo ikut tersimpan; supaya angka dashboard kembali
+seperti semula, hapus lewat `mongosh` (`use notulen`, lalu `db.meetings.deleteOne({_id: "<id_rapat>"})` dan
+`db.segments.deleteMany({id_rapat: "<id_rapat>"})`).
