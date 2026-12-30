@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unggah Rapat — Notulen Rapat Otomatis</title>
+  <link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="merek">Notulen Rapat <span>Otomatis</span></div>
+  <a href="index.html">Unggah</a>
+  <a href="arsip.html">Arsip &amp; Pencarian</a>
+  <a href="dashboard.html">Dashboard</a>
+</nav>
+<main>
+  <div class="kepala-halaman">
+    <h1>Unggah rekaman rapat</h1>
+    <p>Audio diubah menjadi transkrip, lalu ditentukan kategori, topik, kata kunci, dan draf notulennya.</p>
+  </div>
+
+  <section class="kartu" id="kartu-form">
+    <form id="form-unggah" novalidate>
+      <label class="zona-berkas" id="zona-berkas" for="berkas">
+        <input type="file" id="berkas" name="berkas" accept=".wav,.mp3,.m4a,.ogg,.flac,audio/*">
+        <div>🎙️ <strong>Pilih berkas audio</strong> atau seret ke sini</div>
+        <div class="kecil">WAV, MP3, M4A, OGG, atau FLAC · maks. 100 MB · maks. 30 menit</div>
+        <div class="nama-berkas" id="nama-berkas"></div>
+      </label>
+      <div class="baris">
+        <div><label for="judul">Judul rapat</label><input type="text" id="judul" name="judul" maxlength="200" placeholder="mis. Rapat Kerja Komisi IV dengan Dinas Pendidikan"></div>
+        <div><label for="tanggal">Tanggal rapat</label><input type="date" id="tanggal" name="tanggal"></div>
+        <div><label for="instansi_unit">Instansi / unit (opsional)</label><input type="text" id="instansi_unit" name="instansi_unit" maxlength="100"></div>
+      </div>
+      <button type="submit" id="tombol-kirim">Unggah dan proses</button>
+      <div id="galat-form"></div>
+    </form>
+  </section>
+
+  <section class="kartu tersembunyi" id="kartu-status" aria-live="polite">
+    <div class="status-baris">
+      <div><h2 id="status-judul" style="margin-bottom:.2rem">Memproses rapat…</h2>
+        <div class="kecil" id="status-berkas"></div></div>
+      <div class="kecil" id="status-id"></div>
+    </div>
+    <div class="progres-luar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progres">
+      <div class="progres-isi" id="progres-isi"></div>
+    </div>
+    <div class="status-baris">
+      <strong id="status-tahap">Menunggu giliran…</strong>
+      <span class="kecil" id="status-sisa"></span>
+    </div>
+    <ul class="tahap-daftar" id="tahap-daftar"></ul>
+    <div id="galat-status"></div>
+    <div id="aksi-ulang" class="tersembunyi" style="margin-top:.8rem">
+      <button type="button" class="sekunder" id="tombol-ulang">Unggah rapat lain</button>
+    </div>
+  </section>
+
+  <div id="hasil"></div>
+</main>
+<footer>PDTT Kasus 7 · ITB STIKOM Bali · data sudah dianonimkan</footer>
+<script src="js/umum.js"></script>
+<script src="js/unggah.js"></script>
+</body>
+</html>

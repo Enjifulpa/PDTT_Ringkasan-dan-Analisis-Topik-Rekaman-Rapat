@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arsip &amp; Pencarian — Notulen Rapat Otomatis</title>
+  <link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="merek">Notulen Rapat <span>Otomatis</span></div>
+  <a href="index.html">Unggah</a>
+  <a href="arsip.html">Arsip &amp; Pencarian</a>
+  <a href="dashboard.html">Dashboard</a>
+</nav>
+<main>
+  <div class="kepala-halaman">
+    <h1>Arsip &amp; pencarian rapat</h1>
+    <p>Cari di judul, kata kunci, ringkasan, dan seluruh transkrip rapat.</p>
+  </div>
+  <section class="kartu">
+    <form id="form-cari" class="cari-baris" role="search">
+      <input type="search" id="q" name="q" placeholder="Ketik kata, mis. tanah, anggaran, seleksi guru…" aria-label="Kata pencarian">
+      <select id="kategori" name="kategori" aria-label="Kategori">
+        <option value="">Semua kategori</option>
+      </select>
+      <button type="submit">Cari</button>
+    </form>
+  </section>
+  <section class="kartu">
+    <div class="kecil" id="ringkasan-hasil" aria-live="polite"></div>
+    <div id="daftar-hasil"></div>
+    <div class="halaman-nav" id="halaman-nav"></div>
+  </section>
+</main>
+<footer>PDTT Kasus 7 · ITB STIKOM Bali · data sudah dianonimkan</footer>
+<script src="js/umum.js"></script>
+<script src="js/arsip.js"></script>
+</body>
+</html>

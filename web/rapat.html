@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Rapat — Notulen Rapat Otomatis</title>
+  <link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="merek">Notulen Rapat <span>Otomatis</span></div>
+  <a href="index.html">Unggah</a>
+  <a href="arsip.html">Arsip &amp; Pencarian</a>
+  <a href="dashboard.html">Dashboard</a>
+</nav>
+<main>
+  <p style="margin-top:0"><a href="javascript:history.length > 1 ? history.back() : location.assign('arsip.html')">‹ Kembali</a></p>
+  <div id="hasil"><div class="info-kosong">Memuat rapat…</div></div>
+</main>
+<footer>PDTT Kasus 7 · ITB STIKOM Bali · data sudah dianonimkan</footer>
+<script src="js/umum.js"></script>
+<script>
+  "use strict";
+  (async () => {
+    const wadah = document.getElementById("hasil");
+    const id = new URLSearchParams(location.search).get("id");
+    if (!id) { tampilkanGalat(wadah, "Alamat halaman tidak memuat id rapat.", "Rapat tidak dipilih"); return; }
+    try {
+      const r = await ambilJSON(`/rapat/${encodeURIComponent(id)}`);
+      if (r.status !== "selesai") { location.replace(`index.html?id=${encodeURIComponent(id)}`); return; }
+      document.title = `${r.judul || r.id_rapat} — Notulen Rapat Otomatis`;
+      tampilkanRapat(wadah, r);
+      // tautan cuplikan (#R02_0003): buka transkrip dan gulir ke segmen itu
+      const seg = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (seg) {
+        seg.closest("details").open = true;
+        seg.style.outline = "2px solid var(--accent)";
+        seg.scrollIntoView({ block: "center" });
+      }
+    } catch (g) {
+      tampilkanGalat(wadah, g, "Rapat tidak bisa dibuka");
+    }
+  })();
+</script>
+</body>
+</html>
