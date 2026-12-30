@@ -81,9 +81,10 @@ python scripts/siapkan_untuk_drive.py
 Skrip menyusun `outputs/untuk_drive/PDTT_Kasus7/`, lalu memindai semua berkasnya dari nama di
 `daftar_nama.txt`. Unggah hanya kalau hasilnya `"temuan": {}` dan `"berkas_terlarang": []`. Isinya: `src/`,
 `requirements.txt`, notebook tanpa output, `data/raw/{sources,metadata}.csv`, `data/processed/` (transkrip
-teranonim, `segmen.csv`, cache embedding), `data/labels/label_segmen.csv`, template `ringkasan_<id>.txt`,
-`models/`, serta tabel/gambar Bagian B–E. Yang tidak ikut: audio, transkrip Whisper mentah, transkrip referensi
-WER, `daftar_nama.txt`, `kandidat_nama.txt`, draf, dan `.env`. Folder ini tidak di-commit.
+teranonim, `segmen.csv`, cache embedding), `data/labels/label_segmen.csv`, `models/`, serta tabel/gambar Bagian B–E
+dan hasil ROUGE (J.2). Yang tidak ikut: audio, transkrip Whisper mentah, seluruh `data/reference/` (ringkasan acuan,
+transkrip referensi WER, `daftar_nama.txt`, `kandidat_nama.txt`, draf), dan `.env`. Di Colab, ROUGE ditampilkan dari
+hasil tersimpan. Folder ini tidak di-commit.
 
 **2. Unggah ke Google Drive.** Buka drive.google.com → *My Drive* → seret folder `PDTT_Kasus7` (dari
 `outputs/untuk_drive/`) ke sana, sehingga terbentuk `My Drive/PDTT_Kasus7/src`, `.../notebooks`, dan seterusnya.
@@ -105,7 +106,7 @@ Bagikan folder hanya ke anggota kelompok dan dosen (akses *Lihat* cukup), bukan 
 
 Hasil (tabel, grafik, notulen, `outputs/mongo_export/`, `models/`) ditulis ke folder Drive yang sama (kalau bisa ditulisi). Mengubah lalu
 menyimpan model di Colab tidak memengaruhi laptop; salin balik secara manual kalau memang dibutuhkan. Kalau
-data di laptop berubah (label, transkrip, ringkasan manual), jalankan ulang langkah 1 dan unggah ulang.
+data di laptop berubah (label, transkrip, ringkasan acuan), jalankan ulang langkah 1 dan unggah ulang.
 
 ## Data yang diisi manual
 
@@ -182,10 +183,13 @@ berbeda dari yang dievaluasi (bukan `base`/`small`):
 Draf yang sudah ada tidak ditimpa skrip. Draf mentah di `data/transcripts/draf_referensi/` jangan diedit, karena dipakai D.2
 untuk menghitung banyaknya koreksi.
 
-### 4. `data/reference/ringkasan_<id>.txt` — ringkasan manual untuk ROUGE (3–5 rapat)
+### 4. `data/reference/ringkasan_<id>.txt` — ringkasan acuan untuk ROUGE (3–5 rapat)
 
-Template dibuat otomatis untuk 5 rapat pertama. Tulis 5–10 poin pokok bahasan, keputusan, dan tindak lanjut
-(±100–200 kata), satu poin per baris, dengan kalimat sendiri. Jangan menyalin dari ringkasan otomatis.
+Template dibuat otomatis untuk 5 rapat pertama. Isi 5–10 poin pokok bahasan, keputusan, dan tindak lanjut
+(±100–200 kata), satu poin per baris. Jangan menyalin dari ringkasan otomatis. Baris yang diawali `#` diabaikan.
+Yang dipakai sekarang: R02, R07, R09, berupa **ringkasan acuan (draf dibantu AI, diperiksa penulis)**: drafnya dibuat
+dengan bantuan AI (Claude) dari transkrip, lalu diperiksa penulis. Karena bukan tulisan manusia murni, skor ROUGE perlu
+dibaca hati-hati (lihat Keterbatasan di notebook).
 
 ### 5. `data/labels/label_segmen.csv` — label kategori segmen (≥ 60, idealnya semua)
 
@@ -243,7 +247,7 @@ metadata lama tidak tercampur.
 | `data/raw/audio/` | WAV 16 kHz mono hasil unduhan | tidak (besar, hak cipta kanal) |
 | `data/interim/` | pratinjau 15 detik, varian audio (`audio_prep/<varian>/`), klip referensi & WER, calon nama | tidak |
 | `data/transcripts/` | hasil Whisper (.json per rekaman, segmen bertimestamp) | tidak (memuat nama asli) |
-| `data/reference/` | transkrip & ringkasan manual, daftar nama | tidak (memuat nama asli) |
+| `data/reference/` | transkrip referensi WER, ringkasan acuan ROUGE, daftar nama | tidak (memuat nama asli; tidak ikut ke Drive) |
 | `data/labels/` | label kategori segmen | tidak (dibagikan lewat folder data) |
 | `data/processed/` | dataset teks bersih, transkrip teranonim (`transkrip_anonim/`, bahan Colab), cache embedding | tidak |
 | `src/` | modul Python (dipakai ulang API di tahap M3) | ya |
