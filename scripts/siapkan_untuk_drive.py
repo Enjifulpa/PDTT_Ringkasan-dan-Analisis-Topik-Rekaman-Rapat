@@ -1,8 +1,9 @@
 """Susun outputs/untuk_drive/PDTT_Kasus7/: bahan Google Drive untuk menjalankan notebook di Colab tanpa audio.
 
 Isi: src/, notebook (tanpa output), transkrip teranonim & dataset segmen, label, model, tabel & gambar
-hasil Bagian B–E (ditampilkan ulang di Colab, tidak dihitung ulang).
-Tidak ikut: audio, transkrip Whisper mentah, transkrip referensi WER, daftar/kandidat nama, draf, .env.
+hasil Bagian B–E dan ROUGE (J.2) yang ditampilkan ulang di Colab, tidak dihitung ulang.
+Tidak ikut: audio, transkrip Whisper mentah, apa pun di data/reference/ (ringkasan acuan, transkrip referensi WER,
+daftar/kandidat nama, draf), dan .env.
 Setelah disusun, seluruh folder dipindai dari nama di data/reference/daftar_nama.txt.
 
     python scripts/siapkan_untuk_drive.py                # susun + pindai
@@ -21,11 +22,12 @@ TABEL = ["B_inventaris_audio", "C_evaluasi_preprocessing_audio", "C_clipping_per
          "D_perbandingan_whisper_varian", "D_wer_per_sumber_rekaman", "D_wer_per_klip", "D_keputusan_varian",
          "D_koreksi_manual_draf", "D_cek_model_dataset", "D_contoh_kesalahan_small_b",
          "D_perkiraan_durasi_transkripsi", "D_transkripsi_penuh_large-v3", "D_perbaikan_transkrip",
-         "D_cek_mutu_transkrip", "D_cek_mutu_rincian", "E_statistik_anonimisasi"]
+         "D_cek_mutu_transkrip", "D_cek_mutu_rincian", "E_statistik_anonimisasi", "J_rouge_rata2", "J_rouge_per_rapat"]
 GAMBAR = ["B_durasi_rekaman", "C_waveform_spektrogram_feed_langsung_R07", "C_waveform_spektrogram_mic_kamera_R05",
-          "C_waveform_spektrogram_zoom_R10", "D_wer_per_sumber_rekaman"]
-# nama berkas yang tidak boleh ikut; "draf" hanya dicek di data/ (src/draf_referensi.py adalah kode biasa)
-DILARANG = re.compile(r"(?i)(daftar_nama|kandidat_nama|(^|/)transkrip_[^/]*\.txt$|^data/.*draf|^data/transcripts/.+"
+          "C_waveform_spektrogram_zoom_R10", "D_wer_per_sumber_rekaman", "J_rouge"]
+# berkas yang tidak boleh ikut: seluruh data/reference/, juga nama-nama berikut di folder mana pun;
+# "draf" hanya dicek di data/ (src/draf_referensi.py adalah kode biasa)
+DILARANG = re.compile(r"(?i)(^data/reference/.+|daftar_nama|kandidat_nama|(^|/)transkrip_[^/]*\.txt$|^data/.*draf|^data/transcripts/.+"
                       r"|^data/interim/.+|\.(wav|mp3|m4a|mp4|webm|ogg|flac|opus)$|(^|/)\.env$)")
 
 
@@ -105,8 +107,7 @@ def susun():
     if TUJ.exists():
         shutil.rmtree(TUJ)
     for rel in ["src", "requirements.txt", "data/raw/sources.csv", "data/raw/metadata.csv", "data/processed",
-                "data/labels/label_segmen.csv", "models", *[f"data/reference/ringkasan_{i}.txt" for i in
-                                                            ["R02", "R05", "R07", "R08", "R09"]],
+                "data/labels/label_segmen.csv", "models",
                 *[f"outputs/tables/{t}.csv" for t in TABEL], *[f"outputs/figures/{g}.png" for g in GAMBAR]]:
         salin(rel)
     nb = nbformat.read(R / NB, 4)          # notebook tanpa output (output dibuat ulang di Colab)
