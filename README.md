@@ -1,5 +1,11 @@
 # PDTT Kasus 7 — Ringkasan & Analisis Topik Rekaman Rapat (Audio → Teks)
 
+Repositori: https://github.com/Enjifulpa/PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Enjifulpa/PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat/blob/main/notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb)
+(Data dan hasil tidak ada di repo. Supaya *Run all* di Colab berhasil, folder **PDTT_Kasus7** tetap harus ada di
+Google Drive; lihat *Menjalankan di Google Colab*.)
+
 Tugas Proyek M2, mata kuliah Pengolahan Data Tak Terstruktur, ITB STIKOM Bali.
 Notebook utama: `notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb`.
 
