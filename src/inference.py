@@ -29,11 +29,25 @@ from src.export_mongo import meeting_doc, segment_doc
 TAHAP = {"praproses_audio": (0, 5), "transkripsi": (5, 75), "preprocessing": (75, 80), "klasifikasi": (80, 84),
          "topik": (84, 87), "ringkasan": (87, 97), "simpan": (97, 100)}
 
+# Metode ringkasan aplikasi. Bawaannya TextRank-TFIDF: ROUGE tertinggi pada ringkasan acuan (Bagian J) dan tidak
+# perlu memuat model embedding. textrank_embedding dan lead_n tetap bisa dipilih lewat summary_method.
+METODE_RINGKASAN = ("textrank_tfidf", "textrank_embedding", "lead_n")
+METODE_RINGKASAN_BAWAAN = "textrank_tfidf"
+
+
+def pilih_metode_ringkasan(cfg: dict) -> str:
+    """summary_method dari konfigurasi; kosong = METODE_RINGKASAN_BAWAAN. Nilai tak dikenal -> ValueError."""
+    metode = cfg.get("summary_method") or METODE_RINGKASAN_BAWAAN
+    if metode not in METODE_RINGKASAN:
+        raise ValueError(f"summary_method '{metode}' tidak dikenal; pilih salah satu dari {METODE_RINGKASAN}")
+    return metode
+
 
 class NotulenPipeline:
     def __init__(self, models_dir: str | Path = "models", root: str | Path | None = None,
-                 whisper_model: str | None = None):
+                 whisper_model: str | None = None, summary_method: str | None = None):
         """whisper_model: ganti model Whisper untuk pemakaian ini saja; None = whisper_model di pipeline_config.json.
+        summary_method: begitu juga untuk metode ringkasan (lihat METODE_RINGKASAN).
 
         Bawaannya small: lebih cepat di CPU dan WER-nya sudah diuji (Bagian D.2). Model yang mentranskripsi data latih
         (whisper_model_dataset, large-v3) hanya dicatat di konfigurasi dan tidak dipakai di sini."""
@@ -41,6 +55,9 @@ class NotulenPipeline:
         self.cfg = json.loads((self.models_dir / "pipeline_config.json").read_text(encoding="utf-8"))
         if whisper_model:
             self.cfg["whisper_model"] = whisper_model
+        if summary_method:
+            self.cfg["summary_method"] = summary_method
+        self.cfg["summary_method"] = pilih_metode_ringkasan(self.cfg)
         self.root = Path(root) if root else self.models_dir.parent
         clf_path = self.models_dir / self.cfg.get("classifier_file", "classifier.joblib")
         self.clf = joblib.load(clf_path) if clf_path.exists() else None
@@ -55,6 +72,42 @@ class NotulenPipeline:
         if self._whisper is None:
             self._whisper = stt.load_whisper(self.cfg["whisper_model"])
         return self._whisper
+
+    def panaskan(self) -> dict:
+        """Muat dan jalankan sekali semua komponen berat (Whisper, classifier, model topik, YAKE, TextRank) pada
+        data kecil buatan, supaya unggahan pertama tidak menanggung waktu muat model. Mengembalikan durasi per bagian
+        (detik)."""
+        import time
+        waktu, t = {}, time.perf_counter()
+
+        def catat(nama):
+            nonlocal t
+            sekarang = time.perf_counter()
+            waktu[nama] = round(sekarang - t, 2)
+            t = sekarang
+
+        model = self.whisper
+        catat("muat_whisper")
+        # 2 detik nada rendah: cukup untuk menginisialisasi kernel CTranslate2 (hasil transkripsinya diabaikan)
+        detik = np.arange(2 * 16000, dtype=np.float32) / 16000
+        segs, _ = model.transcribe(0.05 * np.sin(2 * np.pi * 220 * detik).astype(np.float32), language="id",
+                                   beam_size=1, vad_filter=False, condition_on_previous_text=False)
+        list(segs)
+        catat("whisper_uji")
+        contoh = ["Pembahasan anggaran pendidikan untuk pembangunan gedung sekolah dasar di kabupaten tahun depan.",
+                  "Dinas pekerjaan umum melaporkan perbaikan jalan provinsi yang rusak akibat banjir bulan lalu.",
+                  "Rumah sakit daerah meminta tambahan tenaga kesehatan dan obat untuk puskesmas di desa terpencil."]
+        bersih = [preprocess.clean_text(s, self.text_cfg) for s in contoh]
+        if self.clf is not None and self.cfg.get("classifier_input") != "embedding":
+            self.clf.predict(bersih)
+        catat("klasifikasi")
+        self.topik_segmen(contoh)
+        catat("topik")
+        features.keywords_yake(preprocess.clean_text(" ".join(contoh), preprocess.TextConfig(stemming=False)), k=5)
+        summarize.textrank_tfidf(contoh, list(range(len(contoh))), 2)
+        catat("kata_kunci_ringkasan")
+        waktu["total"] = round(sum(waktu.values()), 2)
+        return waktu
 
     def model_info(self) -> dict:
         return {"whisper": self.cfg["whisper_model"], "audio_varian": self.cfg.get("audio_varian", "b"),
@@ -139,10 +192,11 @@ class NotulenPipeline:
         kata_kunci = features.keywords_yake(preprocess.clean_text(teks_baca, tanpa_stem), k=10)
         kalimat = preprocess.sentence_units(segs)
         n = self.cfg.get("summary_n", 8)
-        kandidat = summarize.saring_kandidat([k["text"] for k in kalimat])
-        if self.cfg.get("summary_method") == "lead_n":
+        kandidat = summarize.saring_kandidat([k["text"] for k in kalimat],
+                                             buang_terpotong=self.cfg.get("summary_buang_terpotong", True))
+        if self.cfg["summary_method"] == "lead_n":
             idx = summarize.lead_n(kandidat, n)
-        elif self.cfg.get("summary_method") == "textrank_embedding":
+        elif self.cfg["summary_method"] == "textrank_embedding":
             emb = features.embed_texts([preprocess.summary_text(k["text"]) for k in kalimat], work, self.cfg["embed_model"], prefix="sent")
             idx = summarize.textrank_embedding(emb, kandidat, n)
         else:

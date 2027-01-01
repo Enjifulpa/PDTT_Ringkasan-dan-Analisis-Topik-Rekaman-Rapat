@@ -21,6 +21,7 @@ Dokumen ini untuk anggota yang membuat web. Bentuk JSON di sini mengikat: web bo
 | `GET` | `/rapat?q=` | cari dan daftar rapat |
 | `GET` | `/statistik/topik` | data dashboard: topik, kategori, tren, dan rekomendasi |
 | `GET` | `/rapat/{id_rapat}` | status proses dan hasil lengkap satu rapat |
+| `GET` | `/kesiapan` | status pemanasan model: `{pemanasan: {status, detik, rincian, error}, antrean_kosong}` |
 
 ---
 
@@ -229,5 +230,11 @@ Semua galat memakai bentuk yang sama:
   ketahuan rusak saat diproses, galat yang sama muncul di `error` objek status (`status` = `gagal`).
 - Berkas audio yang diunggah dihapus setelah diproses (berhasil atau gagal). Yang disimpan hanya teks yang sudah
   dianonimkan.
+- **Pemanasan:** saat server menyala, model Whisper, classifier, dan model topik dimuat di latar belakang
+  (`PEMANASAN=1` di `.env`, bawaan). `GET /kesiapan` memberi `status` `berjalan` → `siap` (atau `gagal`; `mati` kalau
+  dimatikan). Unggahan selama pemanasan tetap diterima dan diproses setelah pemanasan selesai.
+- **Ringkasan:** rapat unggahan memakai TextRank berbasis TF-IDF (`summary_method` di `models/pipeline_config.json`,
+  ROUGE tertinggi di notebook Bagian J) dan membuang kalimat yang tampak terpotong. `model.ringkasan` menyebut metode
+  yang dipakai; 14 rapat hasil notebook tetap `textrank_embedding`.
 - Nomor `topik` sama dengan data notebook (model `NMF k=11`). Nama dan kata kunci tiap topik disimpan di koleksi
   MongoDB `topik`, jadi rapat baru masuk ke topik yang sama di dashboard.

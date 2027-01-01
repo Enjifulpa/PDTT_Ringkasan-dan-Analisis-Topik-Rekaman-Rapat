@@ -47,6 +47,8 @@ class Pekerja:
         self._antre: queue.Queue = queue.Queue()
         self._kunci_id = threading.Lock()
         self._thread: threading.Thread | None = None
+        self.pemanasan_aktif = False
+        self.pemanasan = {"status": "mati", "detik": None, "rincian": None, "error": None}
 
     # ------------------------------------------------------------ siklus hidup
     def mulai_thread(self) -> None:
@@ -92,7 +94,24 @@ class Pekerja:
         log.info("rapat %s masuk antrean (%.0f detik audio)", id_rapat, info_berkas["durasi_detik"])
         return doc
 
+    def panaskan(self) -> None:
+        """Muat pipeline dan modelnya sebelum unggahan pertama. Dijalankan di thread pekerja sebelum antrean dibaca,
+        jadi unggahan yang datang selama pemanasan menunggu di antrean (tidak ada pemuatan ganda)."""
+        self.pemanasan.update(status="berjalan", error=None)
+        t0 = time.perf_counter()
+        try:
+            p = self.pipeline()
+            rincian = p.panaskan() if hasattr(p, "panaskan") else {}
+            self.pemanasan.update(status="siap", detik=round(time.perf_counter() - t0, 1), rincian=rincian)
+            log.info("pemanasan selesai dalam %.1f detik %s", time.perf_counter() - t0, rincian)
+        except Exception as e:                    # server tetap jalan; model dimuat saat unggahan pertama
+            self.pemanasan.update(status="gagal", detik=round(time.perf_counter() - t0, 1),
+                                  error=type(e).__name__)
+            log.exception("pemanasan gagal")
+
     def _loop(self) -> None:
+        if self.pemanasan_aktif:
+            self.panaskan()
         while True:
             id_rapat, berkas, meta = self._antre.get()
             try:

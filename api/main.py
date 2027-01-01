@@ -5,7 +5,8 @@ Jalankan dari folder proyek (MongoDB harus menyala: scripts\\mongo-nyala):
 Dokumentasi interaktif: http://localhost:8000/docs
 Kalau folder web/ ada, isinya disajikan di http://localhost:8000/app (satu server untuk demo).
 
-Pengaturan dari .env (lihat .env.example): MONGODB_URI, CORS_ORIGIN_REGEX, WEB_DIR.
+Pengaturan dari .env (lihat .env.example): MONGODB_URI, CORS_ORIGIN_REGEX, WEB_DIR, PEMANASAN.
+Saat menyala, server memuat model (Whisper, classifier, model topik) di latar belakang; statusnya di GET /kesiapan.
 """
 from __future__ import annotations
 
@@ -55,10 +56,12 @@ WEB_BAWAAN = "web"
 
 def pengaturan() -> dict:
     """CORS_ORIGIN_REGEX: pola origin yang boleh memanggil API dari browser (kosong = CORS mati).
-    WEB_DIR: folder web yang disajikan di /app (relatif ke folder proyek; kosong = tidak disajikan)."""
+    WEB_DIR: folder web yang disajikan di /app (relatif ke folder proyek; kosong = tidak disajikan).
+    PEMANASAN: 1 (bawaan) = muat model saat server menyala; 0 = muat saat unggahan pertama."""
     load_dotenv(ROOT / ".env")
     return {"cors_origin_regex": os.environ.get("CORS_ORIGIN_REGEX", CORS_BAWAAN),
-            "web_dir": os.environ.get("WEB_DIR", WEB_BAWAAN)}
+            "web_dir": os.environ.get("WEB_DIR", WEB_BAWAAN),
+            "pemanasan": os.environ.get("PEMANASAN", "1").strip() not in ("0", "false", "tidak", "")}
 
 
 def _config() -> dict:
@@ -67,7 +70,11 @@ def _config() -> dict:
 
 
 def _metode_ringkasan() -> str | None:
-    return _config().get("summary_method")
+    """Label metode untuk rapat yang tidak menyimpan model.ringkasan, yaitu 14 rapat hasil notebook (impor_mongo).
+    Notulen mereka dibuat notebook (summary_method_notebook), bukan metode aplikasi saat ini (summary_method).
+    Rapat hasil unggahan selalu menyimpan metodenya sendiri."""
+    cfg = _config()
+    return cfg.get("summary_method_notebook") or cfg.get("summary_method")
 
 
 def cek_kategori(nilai: str | None) -> str | None:
@@ -79,15 +86,16 @@ def cek_kategori(nilai: str | None) -> str | None:
 
 
 def buat_app(get_db_fn=get_db, buat_pipeline=None, cors_origin_regex: str | None = None,
-             web_dir: str | Path | None = None) -> FastAPI:
+             web_dir: str | Path | None = None, pemanasan: bool | None = None) -> FastAPI:
     """get_db_fn & buat_pipeline bisa diganti saat pengujian (database uji, pipeline palsu).
-    cors_origin_regex & web_dir: None = ambil dari .env (pengaturan())."""
+    cors_origin_regex, web_dir & pemanasan: None = ambil dari .env (pengaturan())."""
     siapkan_log()
     atur = pengaturan()
     cors_origin_regex = atur["cors_origin_regex"] if cors_origin_regex is None else cors_origin_regex
     web_dir = atur["web_dir"] if web_dir is None else web_dir
     folder_web = (ROOT / web_dir) if web_dir else None
     pekerja = Pekerja(get_db_fn, buat_pipeline)
+    pekerja.pemanasan_aktif = atur["pemanasan"] if pemanasan is None else pemanasan
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -196,6 +204,12 @@ def buat_app(get_db_fn=get_db, buat_pipeline=None, cors_origin_regex: str | None
                                         sampai=validasi.cek_tanggal("sampai", sampai),
                                         kategori=cek_kategori(kategori))
 
+    @app.get("/kesiapan", summary="Status pemanasan model (siap menerima unggahan tanpa waktu muat model?)")
+    def kesiapan():
+        """status: mati (pemanasan tidak dinyalakan) | berjalan | siap | gagal. Unggahan tetap diterima saat
+        pemanasan berjalan; prosesnya menunggu pemanasan selesai."""
+        return {"pemanasan": dict(pekerja.pemanasan), "antrean_kosong": pekerja.kosong()}
+
     ada_web = folder_web is not None and folder_web.is_dir()
     if ada_web:
         # html=True: /app/ menyajikan index.html; dipasang terakhir supaya tidak menutupi endpoint API
@@ -205,7 +219,8 @@ def buat_app(get_db_fn=get_db, buat_pipeline=None, cors_origin_regex: str | None
     @app.get("/", include_in_schema=False)
     def akar():
         return {"nama": app.title, "versi": app.version, "dokumentasi": "/docs", "web": "/app/" if ada_web else None,
-                "endpoint": ["POST /rapat", "GET /rapat", "GET /rapat/{id_rapat}", "GET /statistik/topik"]}
+                "endpoint": ["POST /rapat", "GET /rapat", "GET /rapat/{id_rapat}", "GET /statistik/topik",
+                             "GET /kesiapan"]}
 
     return app
 

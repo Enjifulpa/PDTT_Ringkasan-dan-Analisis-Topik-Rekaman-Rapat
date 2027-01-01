@@ -9,6 +9,9 @@ Metode:
   - TextRank-embedding: sama, tetapi vektor kalimat = sentence embedding (menangkap kemiripan makna)
 Kalimat terpilih selalu diurutkan kembali sesuai urutan asli supaya notulen runtut. Semua metode mengembalikan
 INDEKS kalimat, sehingga yang ditampilkan selalu kalimat asli.
+
+Aplikasi (src/inference.py) memakai TextRank-TFIDF, metode dengan ROUGE tertinggi di Bagian J, ditambah filter
+kalimat terpotong. Notebook tetap memakai METODE_NOTULEN di sel konfigurasinya.
 """
 from __future__ import annotations
 
@@ -24,13 +27,30 @@ from src.utils import format_waktu
 MIN_KATA_KALIMAT = 8             # kalimat lebih pendek dari ini tidak menjadi kandidat ringkasan
 MAKS_PORSI_BASA_BASI = 0.5       # begitu juga kalimat yang > 50% isinya kata lisan/basa-basi
 
+# Kalimat yang berakhir dengan kata sambung/preposisi hampir pasti terpotong oleh segmentasi Whisper,
+# mis. "di Bali itu akan bisa diatasi baik di". Dipakai aplikasi (buang_terpotong=True).
+KATA_AKHIR_TERPOTONG = frozenset({"di", "ke", "dari", "dan", "yang", "untuk", "dengan", "baik", "itu"})
+
+
+def kalimat_terpotong(kalimat: str) -> bool:
+    """True kalau kata terakhir kalimat (tanpa tanda baca) adalah kata sambung/preposisi."""
+    kata = [k.strip(".,;:!?\"'()[]…-–—").lower() for k in kalimat.split()]
+    kata = [k for k in kata if k]
+    return bool(kata) and kata[-1] in KATA_AKHIR_TERPOTONG
+
 
 def saring_kandidat(sentences: list[str], min_kata: int = MIN_KATA_KALIMAT,
-                    maks_basa_basi: float = MAKS_PORSI_BASA_BASI) -> list[int]:
+                    maks_basa_basi: float = MAKS_PORSI_BASA_BASI, buang_terpotong: bool = False) -> list[int]:
     """Indeks kalimat yang layak masuk ringkasan, dipakai SAMA oleh ketiga metode supaya perbandingannya adil.
-    Token anonim tidak dihitung sebagai kata. Kalau tidak ada yang lolos, semua kalimat menjadi kandidat."""
+    Token anonim tidak dihitung sebagai kata. Kalau tidak ada yang lolos, semua kalimat menjadi kandidat.
+
+    buang_terpotong=True juga membuang kalimat yang tampak terpotong (kalimat_terpotong). Bawaannya False supaya
+    hasil notebook (Bagian J, ROUGE) tetap sama dengan yang dilaporkan; aplikasi menyalakannya."""
     teks = [preprocess.summary_text(t) for t in sentences]
     lolos = [i for i, t in enumerate(teks) if len(t.split()) >= min_kata and porsi_basa_basi(t) <= maks_basa_basi]
+    if buang_terpotong:
+        utuh = [i for i in lolos if not kalimat_terpotong(sentences[i])]
+        lolos = utuh or lolos                # semua tampak terpotong -> pakai aturan lama daripada kosong
     return lolos or list(range(len(sentences)))
 
 

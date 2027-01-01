@@ -347,3 +347,18 @@ def test_tanpa_folder_web(client, tmp_path):
     c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu, web_dir=tmp_path / "tidak-ada"))
     galat(c.get("/app/"), 404, "TIDAK_DITEMUKAN")
     assert c.get("/").json()["web"] is None
+
+
+def test_kesiapan_pemanasan(client):
+    """Pemanasan jalan di thread pekerja saat server menyala; pipeline palsu tidak punya panaskan() -> langsung siap."""
+    t0 = time.time()
+    while time.time() - t0 < 10:
+        d = client.get("/kesiapan").json()
+        if d["pemanasan"]["status"] != "berjalan":
+            break
+        time.sleep(0.05)
+    assert d["pemanasan"]["status"] == "siap" and isinstance(d["pemanasan"]["detik"], float)
+    assert isinstance(d["antrean_kosong"], bool)
+    c = TestClient(buat_app(get_db_fn=db_uji, buat_pipeline=PipelinePalsu, pemanasan=False))
+    with c:
+        assert c.get("/kesiapan").json()["pemanasan"]["status"] == "mati"

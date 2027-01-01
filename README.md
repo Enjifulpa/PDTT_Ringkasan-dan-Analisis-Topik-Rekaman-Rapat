@@ -266,7 +266,8 @@ metadata lama tidak tercampur.
 | `models/` | model & `pipeline_config.json` | tidak (besar) |
 | `outputs/` | grafik, tabel, notulen, JSON untuk MongoDB | tidak (dibuat ulang oleh notebook) |
 | `api/` | aplikasi tahap M3: FastAPI, MongoDB (impor, index, agregasi), uji, contoh JSON untuk tim web (`api/mock/`) | ya |
-| `scripts/` | perintah singkat menyalakan/mematikan MongoDB, penyusun bahan Colab (`siapkan_untuk_drive.py`) | ya |
+| `scripts/` | perintah singkat menyalakan/mematikan MongoDB, penyusun bahan Colab (`siapkan_untuk_drive.py`), reset database demo (`demo_reset.py`) | ya |
+| `demo_start.bat`, `demo_reset.bat` | demo satu klik (MongoDB + API + browser) dan pengembalian database ke 14 rapat | ya |
 | `web/` | halaman web (HTML/CSS/JS biasa) yang disajikan API di `/app/`; Chart.js disimpan lokal di `web/vendor/` | ya |
 | `docs/` | kontrak API untuk tim web | ya |
 
@@ -401,6 +402,7 @@ Buka `http://localhost:8000/docs` untuk mencoba endpoint dari browser. Kontrak l
 | `MONGODB_URI` | `mongodb://localhost:27017/notulen` | alamat dan nama database |
 | `CORS_ORIGIN_REGEX` | `https?://(localhost\|127\.0\.0\.1)(:\d+)?` | origin yang boleh memanggil API dari browser: localhost/127.0.0.1 di port mana pun, jadi server pengembangan web (mis. `http://localhost:5173`) bisa langsung memanggil API. Kosongkan untuk mematikan CORS |
 | `WEB_DIR` | `web` | folder web yang disajikan di `http://localhost:8000/app/` kalau foldernya ada (`index.html` jadi halaman awal). Kosongkan untuk mematikan |
+| `PEMANASAN` | `1` | muat model (Whisper, classifier, model topik) saat server menyala, supaya unggahan pertama tidak menunggu model dimuat. Statusnya di `GET /kesiapan`. `0` = muat saat unggahan pertama |
 
 **Demo dengan satu server:** folder `web/` (lihat [Menjalankan halaman web](#menjalankan-halaman-web)) disajikan
 API; jalankan perintah uvicorn di atas lalu buka `http://localhost:8000/app/`. Karena web dan API ada di alamat yang sama, web cukup memanggil path relatif
@@ -412,11 +414,21 @@ API; jalankan perintah uvicorn di atas lalu buka `http://localhost:8000/app/`. K
 | `GET /rapat/{id_rapat}` | status (`antre`/`diproses` + tahap dan progres/`gagal`) atau hasil lengkap kalau `selesai` |
 | `GET /rapat?q=` | pencarian (text index) atau daftar rapat, dengan filter kategori/tanggal dan halaman |
 | `GET /statistik/topik` | data dashboard: topik, kategori, tren tahunan, keyakinan, rekomendasi |
+| `GET /kesiapan` | status pemanasan model (`berjalan` → `siap`) |
 
 Unggahan diproses di latar belakang, satu per satu: praproses audio → transkripsi (Whisper `small`) → preprocessing
-→ klasifikasi → topik → ringkasan → simpan. Klip 2,5 menit selesai dalam ±70 detik di laptop CPU. Audio yang diunggah
+→ klasifikasi → topik → ringkasan → simpan. Dengan pemanasan (bawaan, ±5 detik saat server menyala), klip 2,5 menit
+selesai dalam ±30 detik di laptop CPU, juga pada unggahan pertama. Audio yang diunggah
 disimpan sementara di `data/uploads/` dan dihapus setelah diproses. Kalau server dimatikan saat ada rapat yang sedang
 diproses, rapat itu ditandai `gagal` (`PROSES_TERPUTUS`) saat server menyala lagi.
+
+**Ringkasan (notulen):** aplikasi memakai TextRank berbasis TF-IDF (`summary_method` di
+`models/pipeline_config.json`), metode dengan ROUGE tertinggi di notebook Bagian J (ROUGE-1 0,227 vs 0,208 untuk
+TextRank-embedding). Kalimat yang berakhir dengan kata sambung/preposisi (di, ke, dari, dan, yang, untuk, dengan, baik,
+itu) dianggap terpotong dan tidak dipilih (`summary_buang_terpotong`). `textrank_embedding` dan `lead_n` tetap bisa
+dipilih lewat `summary_method`. Notebook tetap memakai `METODE_NOTULEN` di sel konfigurasinya, dan 14 rapat hasil
+notebook di database tetap berlabel `textrank_embedding`. Kalau Bagian K notebook dijalankan ulang, `pipeline_config.json`
+ditulis ulang: setel lagi `summary_method` ke `textrank_tfidf`.
 
 Log satu baris per permintaan tampil di terminal dan tersimpan di `outputs/logs/api.log`, mis.
 `2026-12-22 23:35:38 INFO GET /statistik/topik 200 20ms`.
@@ -438,6 +450,14 @@ pendidikan). Membuatnya ulang:
 Halaman web ada di folder `web/`: HTML, CSS, dan JavaScript biasa tanpa framework dan tanpa langkah build.
 Chart.js 4.6.4 disimpan lokal di `web/vendor/` (lisensi MIT), jadi demo tetap jalan tanpa internet.
 
+**Demo satu klik:** klik dua kali **`demo_start.bat`** di folder proyek. Skrip ini menyalakan MongoDB kalau belum
+jalan (jendela UAC muncul), menjalankan API di jendela "API Notulen", menunggu pemanasan model selesai, lalu membuka
+`http://localhost:8000/app/`. Model dibaca dari cache (`HF_HUB_OFFLINE=1`), jadi tidak butuh internet. Setelah demo,
+**`demo_reset.bat`** menghapus semua rapat hasil unggahan sehingga database kembali ke 14 rapat bawaan
+(`python scripts/demo_reset.py --coba` untuk melihat dulu yang akan dihapus).
+
+Cara manual:
+
 1. Nyalakan MongoDB: `scripts\mongo-nyala` (sekali per sesi laptop).
 2. Dari folder proyek, dengan venv aktif: `python -m uvicorn api.main:app --port 8000`.
 3. Buka **`http://localhost:8000/app/`**.
@@ -451,7 +471,6 @@ Chart.js 4.6.4 disimpan lokal di `web/vendor/` (lisensi MIT), jadi demo tetap ja
 
 Kalau halaman dibuka dari server lain (mis. Live Server di port 5500), JavaScript otomatis memanggil API di
 `http://localhost:8000` (CORS sudah mengizinkan localhost). Untuk demo, klip `data/demo/demo_R11_pendidikan.wav`
-(2,5 menit, tidak di-commit) selesai diproses dalam ±70 detik pada unggahan pertama (termasuk memuat model) dan ±30
-detik pada unggahan berikutnya. Rapat yang diunggah saat demo ikut tersimpan; supaya angka dashboard kembali
-seperti semula, hapus lewat `mongosh` (`use notulen`, lalu `db.meetings.deleteOne({_id: "<id_rapat>"})` dan
-`db.segments.deleteMany({id_rapat: "<id_rapat>"})`).
+(2,5 menit, tidak di-commit) selesai diproses dalam ±30 detik (model sudah dimuat saat server menyala; tanpa pemanasan
+unggahan pertama ±70 detik). Rapat yang diunggah saat demo ikut tersimpan; supaya angka dashboard kembali seperti
+semula, jalankan `demo_reset.bat`.
