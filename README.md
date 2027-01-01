@@ -1,5 +1,11 @@
 # PDTT Kasus 7 — Ringkasan & Analisis Topik Rekaman Rapat (Audio → Teks)
 
+**Kelompok 13 · Kelas VA233**
+- I Komang Ngurah Aditya Putra (230030288)
+- I Gusti Bagus Kusuma Adi Putra (230030597)
+
+**Dosen pengampu:** Ir. Putu Adi Guna Permana, S.Kom., M.Kom., IPM, ASEAN Eng.
+
 Repositori: https://github.com/Enjifulpa/PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Enjifulpa/PDTT_Ringkasan-dan-Analisis-Topik-Rekaman-Rapat/blob/main/notebooks/PDTT_Kasus7_Notulen_Rapat.ipynb)
